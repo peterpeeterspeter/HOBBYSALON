@@ -54,6 +54,7 @@ type AdminOrderSet = {
   id: string;
   display_id?: string | number | null;
   created_at?: string;
+  customer_id?: string | null;
   customer?: { email?: string | null } | null;
   cart?: { email?: string | null } | null;
   orders?: Array<{

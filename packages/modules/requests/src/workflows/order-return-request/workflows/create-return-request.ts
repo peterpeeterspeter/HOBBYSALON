@@ -8,7 +8,7 @@ import {
 } from "@medusajs/framework/workflows-sdk";
 import { createRemoteLinkStep } from "@medusajs/medusa/core-flows";
 
-import { CreateOrderReturnRequestDTO, SELLER_MODULE } from "@mercurjs/framework";
+import { CreateOrderReturnRequestDTO, OrderReturnRequestEvent, SELLER_MODULE, emitMultipleEventsStep } from "@mercurjs/framework";
 import { ORDER_RETURN_MODULE } from "../../../modules/order-return-request";
 
 import {
@@ -43,6 +43,18 @@ export const createOrderReturnRequestWorkflow = createWorkflow(
         },
         [Modules.ORDER]: {
           order_id: input.data.order_id,
+        },
+      },
+    ]);
+
+    emitMultipleEventsStep([
+      {
+        name: OrderReturnRequestEvent.CREATED,
+        data: {
+          request_id: request.id,
+          order_id: input.data.order_id,
+          seller_id: input.seller_id,
+          customer_id: input.data.customer_id,
         },
       },
     ]);
