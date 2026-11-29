@@ -18,7 +18,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Je winkel aanmelden",
   description:
-    "Meld je winkel of materialen aan op Hobbysalon. €0 vaste kosten, 10% commissie op de totale verkoopprijs.",
+    "Meld je winkel of materialen aan op Hobbysalon. €0 vaste kosten, 10% commissie op de productprijs (excl. verzendkosten).",
 };
 
 type Props = {

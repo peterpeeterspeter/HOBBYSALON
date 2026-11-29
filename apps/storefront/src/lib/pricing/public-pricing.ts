@@ -85,10 +85,10 @@ export const WORKSHOP_COMMISSION_NOTE =
 
 /** Shared shop (hobbymaterialenwinkel) pricing — use verbatim on marketing surfaces. */
 export const SHOP_PRICING_BODY =
-  "€0 vaste kosten. 10% commissie op de totale verkoopprijs, inclusief btw en verzendkosten. Betaalkosten van de betaalprovider zijn voor de winkel en worden per bestelling afgetrokken van je uitbetaling. Uitbetaling gebeurt dagelijks. Bij een retour krijg je de commissie op het terugbetaalde bedrag terug.";
+  "€0 vaste kosten. 10% commissie op de productprijs inclusief btw, na aftrek van productkortingen en exclusief verzendkosten. Op de commissie zelf komt de toepasselijke btw. Betaalkosten van de betaalprovider zijn voor de winkel en worden per bestelling afgetrokken van je uitbetaling. Uitbetaling gebeurt dagelijks. Bij een retour krijg je de commissie op het terugbetaalde productbedrag terug.";
 
 export const SHOP_PRICING_EXAMPLE =
-  "Voorbeeld: product €40 + verzending €5 = €45 → commissie €4,50 (excl. btw).";
+  "Voorbeeld: product €40 + verzending €5 = €45 voor de koper → commissie €4,00 (excl. btw op de commissie) of €4,84 (incl. 21% btw).";
 
 /** No hardcoded Stripe/provider fee amounts in this repo — refer generically. */
 export const SHOP_PAYMENT_PROVIDER_NOTE =
@@ -262,7 +262,7 @@ export const PRICING_COMPARISON_ROWS: PricingComparisonRow[] = [
   },
   {
     audience: "Hobbymaterialenwinkel",
-    now: "€0 vaste kosten, 10% commissie op de totale verkoopprijs (incl. btw en verzending)",
+    now: "€0 vaste kosten, 10% commissie op de productprijs (excl. verzendkosten)",
     expansion: "Premium zichtbaarheid en analyses, binnenkort",
     benefit:
       "Betaalkosten voor de winkel (tarieven van onze betaalprovider); dagelijkse uitbetaling",
@@ -425,7 +425,7 @@ export const SUPPLIER_OFFER: PublicPricingOffer = {
   audience: "Hobbymaterialenwinkels",
   title: "Basisformule",
   priceLabel: "€0 vaste kosten",
-  periodLabel: "10% commissie op de totale verkoopprijs",
+  periodLabel: "10% commissie op de productprijs (excl. verzendkosten)",
   status: "confirmed",
   description: SHOP_PRICING_BODY,
   features: [
@@ -774,7 +774,7 @@ export const ORGANIZER_PAGE = {
 export const SUPPLIER_PAGE = {
   metaTitle: "Hobbymaterialen verkopen | €0 + 10% commissie",
   metaDescription:
-    "Verkoop professionele hobbymaterialen via Hobbysalon. €0 vaste kosten, 10% commissie op de totale verkoopprijs. Geen instapkosten, geen limiet op het aantal advertenties, geen minimumduur.",
+    "Verkoop professionele hobbymaterialen via Hobbysalon. €0 vaste kosten, 10% commissie op de productprijs (excl. verzendkosten). Geen instapkosten, geen limiet op het aantal advertenties, geen minimumduur.",
   headline: "Verkoop je hobbymaterialen aan een publiek dat weet wat het zoekt",
   /** Short hero line (viewport budget) */
   heroSubheadline:
@@ -785,7 +785,7 @@ export const SUPPLIER_PAGE = {
     "Hobbysalon brengt professionele hobbymaterialenwinkels samen met een community van ruim 40.000 creatieve hobbyisten. Geen vast maandbedrag: in de basisformule reken je alleen af wanneer er daadwerkelijk verkocht wordt.",
   pricingHighlight: {
     title: "€0 vaste kosten",
-    subtitle: "10% commissie op de totale verkoopprijs",
+    subtitle: "10% commissie op de productprijs (excl. verzendkosten)",
     body: SHOP_PRICING_BODY,
     example: SHOP_PRICING_EXAMPLE,
     paymentNote: SHOP_PAYMENT_PROVIDER_NOTE,
@@ -832,7 +832,7 @@ export const SUPPLIER_PAGE = {
   },
   closing: {
     title: "Klaar om te starten?",
-    body: "€0 vaste kosten, 10% commissie op de totale verkoopprijs. Geen minimumduur, geen opzegtermijn.",
+    body: "€0 vaste kosten, 10% commissie op de productprijs (excl. verzendkosten). Geen minimumduur, geen opzegtermijn.",
   },
 } as const;
 

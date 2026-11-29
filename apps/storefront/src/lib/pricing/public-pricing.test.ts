@@ -13,10 +13,11 @@ import {
 } from "./public-pricing.ts";
 
 describe("shop pricing copy", () => {
-  it("states €0 fixed cost, 10% on total incl. VAT and shipping, shop pays provider fees", () => {
+  it("states €0 fixed cost, 10% on the product price excluding shipping, shop pays provider fees", () => {
     assert.match(SHOP_PRICING_BODY, /€0 vaste kosten/);
-    assert.match(SHOP_PRICING_BODY, /10% commissie op de totale verkoopprijs/);
-    assert.match(SHOP_PRICING_BODY, /inclusief btw en verzendkosten/);
+    assert.match(SHOP_PRICING_BODY, /10% commissie op de productprijs inclusief btw/);
+    assert.match(SHOP_PRICING_BODY, /exclusief verzendkosten/);
+    assert.match(SHOP_PRICING_BODY, /na aftrek van productkortingen/);
     assert.match(
       SHOP_PRICING_BODY,
       /Betaalkosten van de betaalprovider zijn voor de winkel/
@@ -25,10 +26,10 @@ describe("shop pricing copy", () => {
     assert.match(SHOP_PRICING_BODY, /retour/);
   });
 
-  it("includes the €40 + €5 → €4,50 example and generic provider tariffs", () => {
+  it("includes the €40 + €5 example (€4,00 excl. / €4,84 incl. VAT) and generic provider tariffs", () => {
     assert.equal(
       SHOP_PRICING_EXAMPLE,
-      "Voorbeeld: product €40 + verzending €5 = €45 → commissie €4,50 (excl. btw)."
+      "Voorbeeld: product €40 + verzending €5 = €45 voor de koper → commissie €4,00 (excl. btw op de commissie) of €4,84 (incl. 21% btw)."
     );
     assert.equal(
       SHOP_PAYMENT_PROVIDER_NOTE,
