@@ -254,7 +254,7 @@ export const SUPPLIER_LANDING: AudienceLandingConfig = {
   },
   faq: [
     { question: "Zijn er vaste kosten?", answer: "Nee. In de basisformule betaal je €0 per maand, zonder instapkosten of minimumduur." },
-    { question: "Hoe hoog is de commissie?", answer: "10% op de totale verkoopprijs, alleen wanneer er echt verkocht wordt." },
+    { question: "Hoe hoog is de commissie?", answer: "10% op de productprijs (excl. verzendkosten), alleen wanneer er echt verkocht wordt." },
     { question: "Moet ik mijn catalogus overtypen?", answer: SUPPLIER_PAGE.onboarding.body },
     {
       question: "Ik heb geen webshop. Kan ik toch verkopen?",

@@ -4,6 +4,7 @@ import { PageLayout } from "@/components/layout/page-layout";
 import { CardShell } from "@/components/ui/card-shell";
 import { PriceDisplay } from "@/components/domain/price-display";
 import { OrderHelp } from "@/components/commerce/OrderHelp";
+import { OrderWithdrawalPanel } from "@/components/commerce/OrderWithdrawalPanel";
 import { getAuthUser } from "@/lib/auth/session";
 import { getBuyerOrderForAuthUser } from "@/lib/commerce/medusa/orders";
 
@@ -85,6 +86,13 @@ export default async function BuyerOrderDetailPage({ params }: Props) {
                 amount={sellerOrder.total_cents}
                 currencyCode={sellerOrder.currency_code}
                 size="sm"
+              />
+            </div>
+            <div className="mt-4">
+              <OrderWithdrawalPanel
+                orderSetId={order.id}
+                orderId={sellerOrder.id}
+                orderDate={order.created_at}
               />
             </div>
           </CardShell>

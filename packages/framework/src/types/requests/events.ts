@@ -58,3 +58,7 @@ export enum ProductTagRequestUpdatedEvent {
 export enum RemoveReviewRequestUpdatedEvent {
   REMOVED = "requests.review.removed",
 }
+
+export enum OrderReturnRequestEvent {
+  CREATED = "requests.order_return.created",
+}
