@@ -46,11 +46,11 @@ export const SellerPayoutSummaryEmailTemplate: React.FC<
       }}
     >
       <h1 style={{ fontSize: "2rem", marginBottom: 8 }}>
-        Hello, {seller.name}!
+        Hallo, {seller.name}!
         <br />
-        You have received new transfers to your Stripe account!
+        Er zijn nieuwe uitbetalingen naar je Stripe-account verstuurd!
       </h1>
-      <h3 style={{ marginTop: 32, marginBottom: 12 }}>Transfer list:</h3>
+      <h3 style={{ marginTop: 32, marginBottom: 12 }}>Overzicht van uitbetalingen:</h3>
       <table
         style={{ width: "100%", borderCollapse: "collapse", marginBottom: 32 }}
       >
@@ -72,7 +72,7 @@ export const SellerPayoutSummaryEmailTemplate: React.FC<
                 borderBottom: "1px solid #eee",
               }}
             >
-              Amount
+              Bedrag
             </th>
             <th
               style={{
@@ -81,7 +81,7 @@ export const SellerPayoutSummaryEmailTemplate: React.FC<
                 borderBottom: "1px solid #eee",
               }}
             >
-              Date
+              Datum
             </th>
           </tr>
         </thead>
@@ -91,7 +91,7 @@ export const SellerPayoutSummaryEmailTemplate: React.FC<
               <td style={{ padding: "12px 8px", verticalAlign: "top" }}>
                 <div style={{ display: "flex", alignItems: "center" }}>
                   <div style={{ fontWeight: 600 }}>
-                    Order #{payout.order.display_id}
+                    Bestelling #{payout.order.display_id}
                   </div>
                 </div>
               </td>
@@ -118,14 +118,14 @@ export const SellerPayoutSummaryEmailTemplate: React.FC<
         </tbody>
       </table>
       <div style={{ fontSize: 13, color: "#888", marginBottom: 24 }}>
-        You received this email because you are a seller on the {data.store_name}
-        marketplace.
+        Je ontvangt deze e-mail omdat je verkoper bent op het {data.store_name}
+        -platform.
         <br />
-        If you have any questions, please contact our support team.
+        Heb je vragen? Neem dan contact op met onze klantendienst.
       </div>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: "#888", marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

@@ -18,14 +18,14 @@ export const SellerProductRejectedEmailTemplate: React.FC<Readonly<EmailTemplate
       borderRadius: 10
     }}>
       <h1 style={{ fontSize: '2rem', marginBottom: 8 }}>
-        Hello <span role="img" aria-label="wave">👋</span>
+        Hallo <span role="img" aria-label="zwaai">👋</span>
       </h1>
       <h1 style={{ fontSize: '2rem', marginBottom: 8 }}>
-        We regret to inform you that your product {data.product_title} has been rejected.
+        We vinden het jammer je te moeten melden dat je product {data.product_title} is afgekeurd.
       </h1>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: '#888', marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

@@ -18,10 +18,10 @@ export const NewSellerInviteEmailTemplate: React.FC<Readonly<EmailTemplateProps>
       borderRadius: 10
     }}> 
       <h1 style={{ fontSize: '2rem', marginBottom: '8px' }}>
-        You are invited to sell on {data.store_name}!
+        Je bent uitgenodigd om te verkopen op {data.store_name}!
       </h1>
       <p style={{ fontSize: '1.1rem', marginBottom: '16px' }}>
-        To join the platform, please accept the invitation.<br />
+        Accepteer de uitnodiging om lid te worden van het platform.<br />
       </p>
       <div style={{ marginBottom: 24 }}>
       <a
@@ -37,20 +37,20 @@ export const NewSellerInviteEmailTemplate: React.FC<Readonly<EmailTemplateProps>
             marginBottom: 8
           }}
         >
-          Accept Invitation
+          Uitnodiging accepteren
         </a>
         <div style={{ fontSize: 13, color: '#555', marginTop: 8 }}>
-          If you can’t click the button, here’s your link: <br />
+          Werkt de knop niet? Gebruik dan deze link: <br />
           <span style={{ color: '#0070f3' }}>{`${data.url}`}</span>
         </div>
       </div>
       <div style={{ fontSize: 13, color: '#888', marginBottom: 24 }}>
-        You received this email because you were invited to join the {data.store_name} marketplace.<br />
-        If you have any questions, please contact our support team.
+        Je ontvangt deze e-mail omdat je uitgenodigd bent om lid te worden van het {data.store_name}-platform.<br />
+        Heb je vragen? Neem dan contact op met onze klantendienst.
       </div>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: '#888', marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

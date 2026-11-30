@@ -53,7 +53,7 @@ export default async function sellerProductRequestAcceptedHandler({
     channel: "email",
     template: ResendNotificationTemplates.SELLER_PRODUCT_APPROVED,
     content: {
-      subject: `${storeData.store_name} - Product approved!`,
+      subject: `${storeData.store_name} - Je product is goedgekeurd!`,
     },
     data: { data: { product_title: productRequest.data.title, store_name: storeData.store_name, storefront_url: storeData.storefront_url } },
   });

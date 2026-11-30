@@ -25,7 +25,7 @@ export default async function requestCreatedSellerAccountUpdatesNotifyHandler({
     channel: "email",
     template: ResendNotificationTemplates.SELLER_ACCOUNT_UPDATES_SUBMISSION,
     content: {
-      subject: "Your submission has been received",
+      subject: "We hebben je aanmelding ontvangen",
     },
     data: {
       data: {

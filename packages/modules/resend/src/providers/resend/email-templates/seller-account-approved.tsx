@@ -18,24 +18,24 @@ export const SellerAccountApprovedEmailTemplate: React.FC<Readonly<EmailTemplate
       borderRadius: 10
     }}>
       <h1 style={{ fontSize: '2rem', marginBottom: 8 }}>
-        Hello, {data.user_name} <span role="img" aria-label="wave">👋</span>
+        Hallo, {data.user_name} <span role="img" aria-label="zwaai">👋</span>
         <br />
-        <span style={{ fontSize: '1.5rem', fontWeight: 600 }}>Your account has been approved!</span>
+        <span style={{ fontSize: '1.5rem', fontWeight: 600 }}>Je account is goedgekeurd!</span>
       </h1>
       <p style={{ fontSize: '1.1rem', marginBottom: 16 }}>
-        We're happy to let you know that your application has been approved! This means your account is now activated on
-        the {data.store_name} marketplace.
+        We laten je graag weten dat je aanvraag goedgekeurd is! Dat betekent dat je account nu actief is op
+        het {data.store_name}-platform.
       </p>
       <p style={{ fontSize: '1.1rem', marginBottom: 24 }}>
-        Thank you for choosing us. We are excited about your success and will support you every step of the way.
+        Bedankt dat je voor ons koos. We kijken uit naar jouw succes en staan je bij elke stap graag bij.
       </p>
       <div style={{ fontSize: 13, color: '#888', marginBottom: 24 }}>
-        You received this email because you registered as a seller on the {data.store_name} marketplace.<br />
-        If you have any questions, please contact our support team.
+        Je ontvangt deze e-mail omdat je je registreerde als verkoper op het {data.store_name}-platform.<br />
+        Heb je vragen? Neem dan contact op met onze klantendienst.
       </div>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: '#888', marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

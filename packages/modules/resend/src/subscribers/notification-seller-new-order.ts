@@ -56,7 +56,7 @@ export default async function sellerNewOrderHandler({
           // Native notification idempotency skips successful sends on event retry.
           idempotency_key: `seller-new-order:${order.id}`,
           content: {
-            subject: `New order #${order.display_id} received`,
+            subject: `Nieuwe bestelling #${order.display_id} ontvangen`,
           },
           data: {
             data: {

@@ -17,7 +17,7 @@ export default async function notificationSellerPayoutSummary({
       channel: "email",
       template: ResendNotificationTemplates.SELLER_PAYOUT_SUMMARY,
       content: {
-        subject: `Payout summary for ${seller.name}`,
+        subject: `Overzicht van uitbetalingen voor ${seller.name}`,
       },
       data: {
         data: {

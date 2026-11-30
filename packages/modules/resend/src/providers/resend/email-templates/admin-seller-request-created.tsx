@@ -19,20 +19,20 @@ export const AdminSellerRequestCreatedEmailTemplate: React.FC<Readonly<EmailTemp
       borderRadius: 10
     }}>
       <h1 style={{ fontSize: '2rem', marginBottom: 8 }}>
-        Hello, <span role="img" aria-label="wave">👋</span>
+        Hallo, <span role="img" aria-label="zwaai">👋</span>
       </h1>
       <p style={{ fontSize: '1.1rem', marginBottom: 16 }}>
-        {data.seller_name} has requested to join the platform. Please review the request and approve it in admin panel.
+        {data.seller_name} wil lid worden van het platform. Bekijk de aanvraag en keur ze goed in het beheerpaneel.
       </p>
 
       <div>
         <a href={data.request_address}>
-          <button>Review Request</button>
+          <button>Aanvraag bekijken</button>
         </a>
       </div>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: '#888', marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

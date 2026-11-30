@@ -22,7 +22,7 @@ export default async function adminUserInviteCreatedHandler({
     channel: "email",
     template: ResendNotificationTemplates.NEW_ADMIN_INVITATION,
     content: {
-      subject: "Admin requested to join the platform",
+      subject: "Beheerder wil lid worden van het platform",
     },
     data: {
       data: {

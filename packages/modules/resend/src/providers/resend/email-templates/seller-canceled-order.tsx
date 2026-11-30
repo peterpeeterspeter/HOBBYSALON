@@ -47,7 +47,7 @@ export const SellerCanceledOrderEmailTemplate: React.FC<Readonly<EmailTemplatePr
       borderRadius: 10
     }}>
       <h1>
-        An order #{data.order.display_id} has been cancelled.
+        Bestelling #{data.order.display_id} is geannuleerd.
       </h1>
 
 	    <div style={{ marginBottom: 24 }}>
@@ -64,20 +64,20 @@ export const SellerCanceledOrderEmailTemplate: React.FC<Readonly<EmailTemplatePr
             marginBottom: 8
           }}
         >
-          View Order Details
+          Bestelgegevens bekijken
         </a>
         <div style={{ fontSize: 13, color: '#555', marginTop: 8 }}>
-          If you can’t click the button, here’s your link: <br />
+          Werkt de knop niet? Gebruik dan deze link: <br />
           <span style={{ color: '#0070f3' }}>{data.order_address}</span>
         </div>
       </div>
 
       <p>
-        If you have any questions, please contact our support team.
+        Heb je vragen? Neem dan contact op met onze klantendienst.
       </p>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: '#888', marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

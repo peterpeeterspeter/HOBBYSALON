@@ -22,10 +22,10 @@ export const NewAdminInviteEmailTemplate: React.FC<
       }}
     >
       <h1 style={{ fontSize: "2rem", marginBottom: "8px" }}>
-        You are invited to be an Admin on {data.store_name}!
+        Je bent uitgenodigd als beheerder van {data.store_name}!
       </h1>
       <p style={{ fontSize: "1.1rem", marginBottom: "16px" }}>
-        To join the platform, please accept the invitation.
+        Accepteer de uitnodiging om lid te worden van het platform.
         <br />
       </p>
       <div style={{ marginBottom: 24 }}>
@@ -42,22 +42,22 @@ export const NewAdminInviteEmailTemplate: React.FC<
             marginBottom: 8,
           }}
         >
-          Accept Invitation
+          Uitnodiging accepteren
         </a>
         <div style={{ fontSize: 13, color: "#555", marginTop: 8 }}>
-          If you can’t click the button, here’s your link: <br />
+          Werkt de knop niet? Gebruik dan deze link: <br />
           <span style={{ color: "#0070f3" }}>{`${data.url}`}</span>
         </div>
       </div>
       <div style={{ fontSize: 13, color: "#888", marginBottom: 24 }}>
-        You received this email because you were invited to join the {data.store_name}
-        marketplace.
+        Je ontvangt deze e-mail omdat je uitgenodigd bent om lid te worden van het {data.store_name}
+        -platform.
         <br />
-        If you have any questions, please contact our support team.
+        Heb je vragen? Neem dan contact op met onze klantendienst.
       </div>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: "#888", marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

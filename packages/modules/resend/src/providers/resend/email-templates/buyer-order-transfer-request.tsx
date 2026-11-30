@@ -49,16 +49,16 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
       }}
     >
       <h1 style={{ fontSize: '1.8rem', marginBottom: 8 }}>
-        Order Transfer Request
+        Verzoek tot overname bestelling
       </h1>
       <p style={{ fontSize: '1.1rem', marginBottom: 24 }}>
-        Hi {data.user_name},<br />
-        You have been requested to take ownership of order{' '}
-        <strong>#{order.display_id}</strong>. Please review the order details
-        below and confirm or decline the transfer.
+        Hallo {data.user_name},<br />
+        Je werd gevraagd om bestelling <strong>#{order.display_id}</strong>{' '}
+        over te nemen. Bekijk de bestelgegevens hieronder en bevestig of weiger
+        de overname.
       </p>
 
-      <h3 style={{ marginTop: 32, marginBottom: 12 }}>Order details:</h3>
+      <h3 style={{ marginTop: 32, marginBottom: 12 }}>Bestelgegevens:</h3>
       <table
         style={{
           width: '100%',
@@ -84,7 +84,7 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
                 borderBottom: '1px solid #eee',
               }}
             >
-              Price
+              Prijs
             </th>
             <th
               style={{
@@ -93,7 +93,7 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
                 borderBottom: '1px solid #eee',
               }}
             >
-              Qty
+              Aantal
             </th>
             <th
               style={{
@@ -102,7 +102,7 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
                 borderBottom: '1px solid #eee',
               }}
             >
-              Total
+              Totaal
             </th>
           </tr>
         </thead>
@@ -113,7 +113,7 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                   <img
                     src={item.thumbnail}
-                    alt={`Thumbnail of ${item.product_title}`}
+                    alt={`Afbeelding van ${item.product_title}`}
                     style={{
                       width: '40px',
                       height: '40px',
@@ -126,7 +126,7 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
                   <div>
                     <div style={{ fontWeight: 600 }}>{item.product_title}</div>
                     <div style={{ fontSize: '12px', color: '#555' }}>
-                      Variant: {item.variant_title}
+                      Uitvoering: {item.variant_title}
                     </div>
                   </div>
                 </div>
@@ -164,7 +164,7 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
         <tfoot>
           <tr>
             <td>
-              <b>Delivery:</b>
+              <b>Verzendkosten:</b>
             </td>
             <td colSpan={3}>
               {order.shipping_methods[0]?.amount ?? 0} {order.currency_code}
@@ -172,7 +172,7 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
           </tr>
           <tr>
             <td>
-              <b>Total:</b>
+              <b>Totaal:</b>
             </td>
             <td colSpan={3}>
               {order.total} {order.currency_code}
@@ -184,7 +184,7 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
       <div style={{ marginBottom: 24 }}>
         <div>
           <p style={{ marginBottom: 4 }}>
-            <strong>Shipping address:</strong>
+            <strong>Verzendadres:</strong>
             <br />
             {order.shipping_address.first_name}{' '}
             {order.shipping_address.last_name},<br />
@@ -204,7 +204,7 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
         </div>
         <div>
           <p>
-            <strong>Delivery method:</strong>
+            <strong>Verzendmethode:</strong>
             <br />
             {order.shipping_methods[0]?.name}
           </p>
@@ -226,7 +226,7 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
             fontSize: '1rem',
           }}
         >
-          Confirm Transfer
+          Overname bevestigen
         </a>
         <a
           href={data.decline_url}
@@ -241,30 +241,30 @@ export const BuyerOrderTransferRequestEmailTemplate: React.FC<
             fontSize: '1rem',
           }}
         >
-          Decline Transfer
+          Overname weigeren
         </a>
       </div>
 
       <div style={{ fontSize: 13, color: '#555', marginBottom: 16 }}>
-        If you can&apos;t click the buttons above, use these links:
+        Werkt de knop niet? Gebruik dan deze links:
         <br />
-        Confirm:{' '}
+        Bevestigen:{' '}
         <span style={{ color: '#0070f3' }}>{data.accept_url}</span>
         <br />
-        Decline:{' '}
+        Weigeren:{' '}
         <span style={{ color: '#0070f3' }}>{data.decline_url}</span>
       </div>
 
       <div style={{ fontSize: 13, color: '#888', marginBottom: 24 }}>
-        You received this email because someone requested to transfer an order
-        to your account on the {data.store_name} marketplace.
+        Je ontvangt deze e-mail omdat iemand vroeg om een bestelling over te
+        dragen naar jouw account op het {data.store_name}-platform.
         <br />
-        If you did not expect this, you can safely decline the request.
+        Had je dit niet verwacht? Dan kan je dit verzoek gerust weigeren.
       </div>
 
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: '#888', marginTop: 4 }}>
           {data.storefront_url}
         </div>

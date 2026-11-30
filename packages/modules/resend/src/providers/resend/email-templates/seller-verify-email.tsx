@@ -11,18 +11,18 @@ export const SellerEmailVerifyEmailTemplate: React.FC<Readonly<EmailTemplateProp
   return (
     <div>
       <h1>
-        Hello, {data.user_name} 👋
+        Hallo, {data.user_name} 👋
         <br />
-        Thank you for submiting your account to {data.store_name} Marketplace
+        Bedankt voor je aanmelding bij {data.store_name}
       </h1>
       <p>
-        Before we proceed with account submission there is but one last thing to do - verify your email.
-				Please <a href={data.link}>click here</a> to verify your email.
+        Voor we je aanmelding verder kunnen verwerken, is er nog één laatste stap: bevestig je e-mailadres.
+				<a href={data.link}>Klik hier</a> om je e-mailadres te bevestigen.
       </p>
-      <p>Thank you for choosing us. We are excited about you joining us and will support you every step of the way.</p>
+      <p>Bedankt dat je voor ons koos. We zijn blij dat je erbij bent en ondersteunen je bij elke stap.</p>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: '#888', marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

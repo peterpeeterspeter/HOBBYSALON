@@ -44,11 +44,11 @@ export const BuyerNewOrderEmailTemplate: React.FC<Readonly<EmailTemplateProps>> 
       borderRadius: 10
     }}>
       <h1 style={{ fontSize: '2rem', marginBottom: 8 }}>
-        Thank you for your order, {data.user_name}!<br />
-        Your order #{order.display_id} has been placed!
+        Bedankt voor je bestelling, {data.user_name}!<br />
+        Je bestelling #{order.display_id} is geplaatst!
       </h1>
       <p style={{ fontSize: '1.1rem', marginBottom: 24 }}>
-        Thank you for placing order #{order.display_id}.<br />
+        Bedankt voor je bestelling #{order.display_id}.<br />
       </p>
       <div style={{ marginBottom: 24 }}>
         <a
@@ -64,21 +64,21 @@ export const BuyerNewOrderEmailTemplate: React.FC<Readonly<EmailTemplateProps>> 
             marginBottom: 8
           }}
         >
-          Order details
+          Bestelgegevens bekijken
         </a>
         <div style={{ fontSize: 13, color: '#555', marginTop: 8 }}>
-          If you can’t click the button, here’s your link: <br />
+          Werkt de knop niet? Gebruik dan deze link: <br />
           <span style={{ color: '#0070f3' }}>{data.order_address}</span>
         </div>
       </div>
-      <h3 style={{ marginTop: 32, marginBottom: 12 }}>Here’s the breakdown:</h3>
+      <h3 style={{ marginTop: 32, marginBottom: 12 }}>Dit is het overzicht:</h3>
       <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 32 }}>
         <thead>
           <tr>
             <th style={{ textAlign: 'left', padding: '8px', borderBottom: '1px solid #eee' }}>Product</th>
-            <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid #eee' }}>Price</th>
-            <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid #eee' }}>Qty</th>
-            <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid #eee' }}>Total</th>
+            <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid #eee' }}>Prijs</th>
+            <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid #eee' }}>Aantal</th>
+            <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid #eee' }}>Totaal</th>
           </tr>
         </thead>
         <tbody>
@@ -88,7 +88,7 @@ export const BuyerNewOrderEmailTemplate: React.FC<Readonly<EmailTemplateProps>> 
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                   <img
                     src={item.thumbnail}
-                    alt={`Thumbnail of ${item.product_title}`}
+                    alt={`Afbeelding van ${item.product_title}`}
                     style={{
                       width: '40px',
                       height: '40px',
@@ -101,7 +101,7 @@ export const BuyerNewOrderEmailTemplate: React.FC<Readonly<EmailTemplateProps>> 
                   <div>
                     <div style={{ fontWeight: 600 }}>{item.product_title}</div>
                     <div style={{ fontSize: '12px', color: '#555' }}>
-                      Variant: {item.variant_title}
+                      Uitvoering: {item.variant_title}
                     </div>
                   </div>
                 </div>
@@ -118,13 +118,13 @@ export const BuyerNewOrderEmailTemplate: React.FC<Readonly<EmailTemplateProps>> 
         </tbody>
         <tfoot>
           <tr>
-            <td><b>Delivery:</b></td>
+            <td><b>Verzendkosten:</b></td>
             <td colSpan={3}>
               {order.shipping_methods[0].amount} {order.currency_code}
             </td>
           </tr>
           <tr>
-            <td><b>Total:</b></td>
+            <td><b>Totaal:</b></td>
             <td colSpan={3}>
               {order.total} {order.currency_code}
             </td>
@@ -134,7 +134,7 @@ export const BuyerNewOrderEmailTemplate: React.FC<Readonly<EmailTemplateProps>> 
       <div style={{ marginBottom: 24 }}>
         <div>
           <p style={{ marginBottom: 4 }}>
-            <strong>Shipping address:</strong><br />
+            <strong>Verzendadres:</strong><br />
             {order.shipping_address.first_name} {order.shipping_address.last_name},<br />
             {order.shipping_address?.company ? `${order.shipping_address.company}, ` : ''}
             {order.shipping_address.address_1}
@@ -146,18 +146,18 @@ export const BuyerNewOrderEmailTemplate: React.FC<Readonly<EmailTemplateProps>> 
         </div>
         <div>
           <p>
-            <strong>Delivery method:</strong><br />
+            <strong>Verzendmethode:</strong><br />
             {order.shipping_methods[0].name}
           </p>
         </div>
       </div>
       <div style={{ fontSize: 13, color: '#888', marginBottom: 24 }}>
-        You received this email because you made a purchase or sale on the {data.store_name} marketplace.<br />
-        If you have any questions, please contact our support team.
+        Je ontvangt deze e-mail omdat je een aankoop of verkoop deed op het {data.store_name}-platform.<br />
+        Heb je vragen? Neem dan contact op met onze klantendienst.
       </div>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: '#888', marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

@@ -26,13 +26,13 @@ export const SellerTeamInviteEmailTemplate: React.FC<
       }}
     >
       <h1 style={{ fontSize: "2rem", marginBottom: "8px" }}>
-        {data.user_name} has invited you to join the team at {data.store_name}.
+        {data.user_name} heeft je uitgenodigd om lid te worden van het team bij {data.store_name}.
       </h1>
       <p style={{ fontSize: "1.1rem", marginBottom: "16px" }}>
-        To join the team at <b>{data.store_name}</b>, please accept the
-        invitation.
+        Om lid te worden van het team bij <b>{data.store_name}</b>, accepteer je
+        de uitnodiging.
         <br />
-        Your login email: <b>{data.email}</b>
+        Je inloggegevens (e-mail): <b>{data.email}</b>
       </p>
       <div style={{ marginBottom: 24 }}>
         <a
@@ -48,22 +48,22 @@ export const SellerTeamInviteEmailTemplate: React.FC<
             marginBottom: 8,
           }}
         >
-          Accept Invitation
+          Uitnodiging accepteren
         </a>
         <div style={{ fontSize: 13, color: "#555", marginTop: 8 }}>
-          If you can’t click the button, here’s your link: <br />
+          Werkt de knop niet? Gebruik dan deze link: <br />
           <span style={{ color: "#0070f3" }}>{`${data.host}`}</span>
         </div>
       </div>
       <div style={{ fontSize: 13, color: "#888", marginBottom: 24 }}>
-        You received this email because you were invited to join a team on the
-        {data.marketplace_name} marketplace.
+        Je ontvangt deze e-mail omdat je uitgenodigd bent om lid te worden van een
+        team op het {data.marketplace_name}-platform.
         <br />
-        If you have any questions, please contact our support team.
+        Heb je vragen? Neem dan contact op met onze klantendienst.
       </div>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.marketplace_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.marketplace_name}-team</div>
         <div style={{ color: "#888", marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>
