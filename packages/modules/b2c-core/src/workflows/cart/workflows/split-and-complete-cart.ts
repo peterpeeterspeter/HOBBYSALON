@@ -384,11 +384,18 @@ export const splitAndCompleteCartWorkflow = createWorkflow(
         reserveInventoryStep(formatedInventoryItems),
         updateCartsStep([updateCartInput]),
         emitEventStep(orderEvents),
+        // Capture (order-set-placed-payment-capture subscriber) takes the commerce
+        // cart lock, but the HTTP cart-completion request may still hold it when
+        // this event is delivered, producing "Commerce cart is busy; retry
+        // required" and leaving the payment only authorized. Retry with delay so
+        // the lock is free, matching the payment-webhook emit contract. Without
+        // options the event bus does not retry ("Retrying is not configured").
         emitEventStep({
           eventName: OrderSetWorkflowEvents.PLACED,
           data: {
             id: orderSet.id,
           },
+          options: { delay: 5000, attempts: 3 },
         }).config({ name: "order-set-event" })
       );
 
