@@ -35,7 +35,9 @@ Executable identity and money boundaries for the physical-product launch. Matche
 | Payment Intent `canceled` | May recreate session |
 | Refund vs reversal | Customer refund amount and seller reversal amount are separate; reversal capped at remaining transfer |
 | Commission missing | Payout not eligible (`commission_not_ready`); do not treat as zero fee |
-| Explicit zero commission | Transfer may proceed with payout = captured − refunded |
+| Explicit zero commission | Transfer may proceed with payout = captured − payment_fee_share − refunded |
+| Stripe processing fee | Withheld from seller transfer (pro-rata on multi-seller collections); frozen on payout for reversals |
+| Legacy payout without fee key | Refund math treats payment fee as 0 (do not over-reverse) |
 | Second seller add to cart | Reject with clear Dutch message (D1) |
 | Unsupported country | Reject before payment (D2: `be` / `nl` only when seller ships there) |
 

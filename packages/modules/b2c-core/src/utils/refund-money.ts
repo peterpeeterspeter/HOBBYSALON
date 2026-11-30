@@ -36,11 +36,14 @@ export function roundRefundRatio(numerator: bigint, denominator: bigint): bigint
  * Remaining seller entitlement = original net minus cumulative rounded seller
  * refund share. Use this complement at settlement too: rounding the remaining
  * share independently would disagree by one minor unit at exact half-unit ties.
+ *
+ * `platformRetention` is commission plus this seller's Stripe processing-fee
+ * share (and any other non-transferable platform withholdings).
  */
 export function remainingSellerEntitlement(
-  captured: bigint, commission: bigint, refunded: bigint
+  captured: bigint, platformRetention: bigint, refunded: bigint
 ): bigint {
-  if (captured <= 0n || refunded >= captured || commission >= captured) return 0n
-  const sellerNet = captured - commission
+  if (captured <= 0n || refunded >= captured || platformRetention >= captured) return 0n
+  const sellerNet = captured - platformRetention
   return sellerNet - roundRefundRatio(sellerNet * refunded, captured)
 }

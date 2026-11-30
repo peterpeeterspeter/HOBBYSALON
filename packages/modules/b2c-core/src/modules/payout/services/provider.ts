@@ -7,6 +7,7 @@ import { PAYOUT_MODULE } from "..";
 import { currentPayoutDispatchPlan } from '../../../utils/payout-execution';
 
 import {
+  ChargeProcessingFee,
   CreatePayoutAccountInput,
   CreatePayoutAccountResponse,
   IPayoutProvider,
@@ -82,6 +83,40 @@ export class PayoutProvider implements IPayoutProvider {
 
   /** Preview API version required for Accounts v2 create/link (see Stripe marketplace docs). */
   private static readonly ACCOUNTS_V2_VERSION = "2026-07-29.preview";
+
+  async retrieveChargeProcessingFee(
+    chargeId: string
+  ): Promise<ChargeProcessingFee> {
+    if (
+      typeof chargeId !== "string" ||
+      chargeId.trim() !== chargeId ||
+      !(chargeId.startsWith("ch_") || chargeId.startsWith("py_"))
+    ) {
+      throw new Error("Invalid charge identity for processing fee");
+    }
+    const charge = await this.client_.charges.retrieve(chargeId, {
+      expand: ["balance_transaction"],
+    });
+    const balance = charge.balance_transaction;
+    if (!balance || typeof balance === "string") {
+      throw new Error("Charge processing fee unavailable");
+    }
+    if (
+      typeof charge.currency !== "string" ||
+      !/^[a-z]{3}$/.test(charge.currency) ||
+      balance.currency !== charge.currency
+    ) {
+      throw new Error("Charge processing fee currency mismatch");
+    }
+    if (
+      typeof balance.fee !== "number" ||
+      !Number.isSafeInteger(balance.fee) ||
+      balance.fee < 0
+    ) {
+      throw new Error("Invalid charge processing fee");
+    }
+    return { fee_minor: balance.fee, currency: charge.currency };
+  }
 
   async createPayout({
     amount,

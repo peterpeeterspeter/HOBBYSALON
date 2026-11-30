@@ -13,6 +13,7 @@ import { Onboarding, Payout, PayoutAccount, PayoutReversal } from "./models";
 import { commerceNativeFence } from "../../utils/commerce-native-fence";
 import { captureRefundEffectFence, checkRefundEffectFence } from "../../utils/refund-effect-fence";
 import {
+  ChargeProcessingFee,
   CreateOnboardingDTO,
   CreatePayoutAccountDTO,
   CreatePayoutDTO,
@@ -23,6 +24,7 @@ import {
   PayoutAccountStatus,
   PayoutWebhookActionPayload,
 } from "@mercurjs/framework";
+import { SELLER_PAYMENT_FEE_DATA_KEY } from "../../utils/payment-fee";
 
 type InjectedDependencies = {
   payoutProvider: IPayoutProvider;
@@ -191,6 +193,12 @@ class PayoutModuleService extends MedusaService({
     );
   }
 
+  async retrieveChargeProcessingFee(
+    chargeId: string
+  ): Promise<ChargeProcessingFee> {
+    return this.provider_.retrieveChargeProcessingFee(chargeId);
+  }
+
   @InjectTransactionManager()
   async createPayout(
     input: CreatePayoutDTO,
@@ -202,9 +210,20 @@ class PayoutModuleService extends MedusaService({
       account_id,
       transaction_id,
       source_transaction,
+      payment_fee,
     } = input;
 
     const payoutAccount = await this.retrievePayoutAccount(account_id);
+    const currency = currency_code.toLowerCase();
+    const feeMinor = getSmallestUnit(payment_fee, currency);
+    const feeMajor = getAmountFromSmallestUnit(feeMinor, currency);
+    if (
+      !Number.isSafeInteger(feeMinor) ||
+      feeMinor < 0 ||
+      !MathBN.eq(feeMajor, payment_fee)
+    ) {
+      throw new Error("Seller payment fee is not currency-exact");
+    }
 
     const { data } = await this.provider_.createPayout({
       account_reference_id: payoutAccount.reference_id,
@@ -217,7 +236,10 @@ class PayoutModuleService extends MedusaService({
     // @ts-expect-error BigNumber incompatible interface
     const payout = await this.createPayouts(
       {
-        data,
+        data: {
+          ...(data as Record<string, unknown>),
+          [SELLER_PAYMENT_FEE_DATA_KEY]: feeMajor,
+        },
         amount,
         currency_code,
         payout_account: payoutAccount.id,

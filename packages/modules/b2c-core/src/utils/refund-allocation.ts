@@ -18,6 +18,11 @@ export type RefundAllocationInput = {
   alreadyReversedAmount: number
   /** Commission retained by the platform on this order (not part of seller transfer). */
   commissionAmount: number
+  /**
+   * This seller's Stripe processing-fee share (major units), frozen on the
+   * payout when transferred. Defaults to 0 for legacy payouts.
+   */
+  paymentFeeAmount?: number
   /** Requested customer refund for this operation. */
   requestedCustomerRefund: number
 }
@@ -46,10 +51,12 @@ export function allocateRefundAndReversal(
   const transferred = money.toMinor(input.transferredAmount)
   const alreadyReversed = money.toMinor(input.alreadyReversedAmount)
   const commission = money.toMinor(input.commissionAmount)
+  const paymentFee = money.toMinor(input.paymentFeeAmount ?? 0)
+  const platformRetention = commission + paymentFee
   const requested = money.toMinor(input.requestedCustomerRefund)
   const remainingCustomerRefundable = nonNegative(captured - alreadyRefunded)
   const customerRefund = min(requested, remainingCustomerRefundable)
-  const sellerNet = nonNegative(captured - commission)
+  const sellerNet = nonNegative(captured - platformRetention)
   const remainingSellerReversible = nonNegative(min(transferred, sellerNet) - alreadyReversed)
 
   // Difference from the cumulative entitlement, never a newly rounded fraction
@@ -58,7 +65,7 @@ export function allocateRefundAndReversal(
   let sellerReversal = 0n
   if (customerRefund > 0n && remainingSellerReversible > 0n) {
     const entitlement = remainingSellerEntitlement(
-      captured, commission, alreadyRefunded + customerRefund
+      captured, platformRetention, alreadyRefunded + customerRefund
     )
     sellerReversal = min(
       remainingSellerReversible,

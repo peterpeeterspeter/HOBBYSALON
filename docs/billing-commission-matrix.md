@@ -23,6 +23,7 @@ This document defines the MVP commission rules for Hobbysalon. Stripe is the pay
 - **supply, handmade**: Percentage commission on sale amount (line item total, not shipping).
 - **workshop_kit**: Default 10% product-type rule; creator sellers resolved to 6% in commission workflow.
 - Commission base excludes shipping lines; payment/checkout fees are separate from commission.
+- **Seller payment fees**: Stripe `balance_transaction.fee` for the captured charge is allocated to each seller by capture share and withheld from the Connect transfer (`captured − commission − fee_share`). The seller share is frozen on `payout.data.hobbysalon_seller_payment_fee` for refund/reversal math.
 - **event_listing, event_ticket, workshop_ticket**: Flat fee per item/booking. MVP uses placeholder 1 EUR (100 cents) until business defines final values. Update seed in `apps/backend/src/scripts/seed/seed-functions.ts` when amounts are decided.
 - **workshop_kit**: No platform commission; treated as standard commerce (seller revenue).
 
