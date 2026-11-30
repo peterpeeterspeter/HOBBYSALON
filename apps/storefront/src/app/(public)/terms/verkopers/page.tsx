@@ -128,6 +128,16 @@ export default function VerkopersovereenkomstPage() {
               </Link>
               .
             </p>
+            <p className="mt-2 text-muted-foreground">
+              Verkoop je als particulier? Dan gelden de{" "}
+              <Link
+                href="/terms/makersmarkt"
+                className="font-semibold text-[var(--accent)] underline underline-offset-4"
+              >
+                Makersmarktvoorwaarden
+              </Link>
+              .
+            </p>
           </section>
         </div>
       </div>

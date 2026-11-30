@@ -104,6 +104,17 @@ export default function TermsPage() {
               </Link>
               . Bij een verschil gaan die specifieke afspraken voor.
             </p>
+            <p className="mt-2 text-muted-foreground">
+              Bied je als particulier een eigen creatie of hobbymateriaal aan?
+              Dan gelden de{" "}
+              <Link
+                href="/terms/makersmarkt"
+                className="font-semibold text-[var(--accent)] underline underline-offset-4"
+              >
+                Makersmarktvoorwaarden
+              </Link>
+              .
+            </p>
           </section>
 
           <section>
