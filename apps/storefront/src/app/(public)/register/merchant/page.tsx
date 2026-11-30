@@ -71,10 +71,10 @@ export default async function RegisterMerchantPage({ searchParams }: Props) {
               Alle prijzen
             </Link>
             <Link
-              href="/terms"
+              href="/terms/verkopers"
               className="font-semibold text-[var(--accent)] underline underline-offset-4"
             >
-              Algemene voorwaarden
+              Verkopersovereenkomst
             </Link>
           </p>
         </aside>
