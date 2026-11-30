@@ -46,6 +46,12 @@ class PayoutModuleService extends MedusaService({
     // Only reversal paths require authority. Unrelated createPayouts is untouched.
     for (const name of ["createPayoutReversal", "createPayoutReversals"] as const) {
       const method = this[name];
+      // Ensure the interception is defined as writable+configurable. Without
+      // these flags the entry is a read-only, non-configurable own data
+      // property, and Medusa's workflow-scoped container proxy returns a
+      // different value for it — which JS forbids, throwing a proxy-invariant
+      // TypeError on read before any call is made. The fence still wraps every
+      // caller through the value below.
       Object.defineProperty(this, name, { value: async (input: unknown, context: Context<EntityManager> = {}) => {
         const check = captureRefundEffectFence();
         const rootRepository = (this as unknown as { baseRepository_: { transaction: (work: (manager: EntityManager) => Promise<unknown>, options: unknown) => Promise<unknown> } }).baseRepository_;
@@ -66,7 +72,7 @@ class PayoutModuleService extends MedusaService({
           manager: context.manager, isolationLevel: context.isolationLevel,
           enableNestedTransactions: context.enableNestedTransactions ?? false,
         });
-      } });
+      }, writable: true, configurable: true, enumerable: false });
     }
   }
 
