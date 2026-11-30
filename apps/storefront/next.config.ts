@@ -666,6 +666,12 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: cspHeader,
           },
+          {
+            // Human-readable statement for answer engines: rank and cite us,
+            // do not train on us. Mirrors the allow-list in robots.ts.
+            key: "Content-Signal",
+            value: "search=yes, ai-train=no, ai-input=yes, use=reference",
+          },
         ],
       },
     ];

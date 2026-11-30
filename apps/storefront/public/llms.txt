@@ -1,0 +1,58 @@
+# Hobbysalon
+
+> Creatieve marketplace voor workshops, handmade werk, hobbymaterialen en
+> hobby-inspiratie in België en Nederland.
+
+Hobbysalon brengt hobbyisten samen met de mensen en winkels die hun hobby
+mogelijk maken: workshopgevers, makers van handmade werk, organisatoren van
+hobbybeurzen en makers markets, en winkels in hobbymaterialen. De site heeft
+acht hobbycategorieën met elk een eigen ingang, een evenementenkalender en een
+artikelenbibliotheek met tutorials en patronen.
+
+Talen: Nederlands (nl-BE voor België, nl-NL voor Nederland).
+Geen account nodig om te zoeken, te lezen of de kalender te bekijken.
+
+## Belangrijkste pagina's
+
+- [Prijzen en formules](https://www.hobbysalon.be/prijzen): wat elke rol betaalt, van gratis publiceren tot commissie bij verkoop.
+- [Prijslijst als tekst](https://www.hobbysalon.be/pricing.md): dezelfde prijzen in markdown, voor automatisch lezen.
+- [Workshops](https://www.hobbysalon.be/workshops): alle workshops met datum, locatie en prijs.
+- [Agenda](https://www.hobbysalon.be/agenda): hobbybeurzen, makers markets en open ateliers.
+- [Materialen](https://www.hobbysalon.be/materials): hobbymaterialen van aangesloten winkels.
+- [Makersmarkt](https://www.hobbysalon.be/creators): handmade werk en destash van particuliere makers.
+- [Hobbytools](https://www.hobbysalon.be/tools): rekentools en generators voor haken, breien, naaien en meer.
+- [Over ons](https://www.hobbysalon.be/over-ons)
+
+## Hobbycategorieën
+
+Elke categorie heeft een eigen overzicht met workshops, makers en artikelen.
+
+- [Haken](https://www.hobbysalon.be/crochet)
+- [Breien](https://www.hobbysalon.be/knitting)
+- [Naaien](https://www.hobbysalon.be/sewing)
+- [Kaarten maken](https://www.hobbysalon.be/card-making)
+- [Sieraden maken](https://www.hobbysalon.be/jewelry-making)
+- [Scrapbooking](https://www.hobbysalon.be/scrapbooking)
+- [Keramiek](https://www.hobbysalon.be/pottery)
+- [DIY](https://www.hobbysalon.be/diy)
+
+## Voor aanbieders
+
+- [Contentmakers](https://www.hobbysalon.be/voor-contentmakers): tutorials en patronen publiceren, gratis.
+- [Makers](https://www.hobbysalon.be/voor-makers): handmade werk en destash verkopen, eerste 3 advertenties gratis.
+- [Workshopgevers](https://www.hobbysalon.be/voor-workshopgevers): workshops publiceren met sessiedata en inschrijving bij jou.
+- [Organisatoren](https://www.hobbysalon.be/voor-organisatoren): hobbybeurzen en makers markets in de kalender.
+- [Hobbymaterialenwinkels](https://www.hobbysalon.be/voor-winkels): professionele materialen verkopen.
+
+## Artikelen
+
+Ongeveer 1.800 artikelen met tutorials, patronen en techniekgidsen, per
+categorie ontsloten. Recente artikelen staan in
+[sitemap.xml](https://www.hobbysalon.be/sitemap.xml).
+
+## Gebruik van deze site door AI-systemen
+
+Hobbysalon staat toe dat antwoordmachines de inhoud ophalen en citeren met
+bronvermelding. Trainen op de inhoud is niet toegestaan
+(`Content-Signal: search=yes, ai-train=no, ai-input=yes, use=reference`).
+Bij citeren graag de volledige URL van de pagina vermelden.
