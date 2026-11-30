@@ -13,6 +13,7 @@ import {
   IPayoutProvider,
   InitializeOnboardingResponse,
   PayoutWebhookAction,
+  PayoutWebhookAccountEvent,
   PayoutWebhookActionPayload,
   ProcessPayoutInput,
   ProcessPayoutResponse,
@@ -429,7 +430,9 @@ export class PayoutProvider implements IPayoutProvider {
     }
   }
 
-  async getWebhookActionAndData(payload: PayoutWebhookActionPayload) {
+  async getWebhookActionAndData(
+    payload: PayoutWebhookActionPayload
+  ): Promise<PayoutWebhookAccountEvent | null> {
     const signature = payload.headers["stripe-signature"] as string;
 
     const event = this.client_.webhooks.constructEvent(
@@ -437,6 +440,15 @@ export class PayoutProvider implements IPayoutProvider {
       signature,
       this.config_.webhookSecret
     );
+
+    // A live Connect endpoint also receives test-mode events of connected
+    // accounts. They can never match a payout account of this mode: ignore.
+    const liveKey = this.config_.apiKey.startsWith("sk_live_") ||
+      this.config_.apiKey.startsWith("rk_live_");
+    if (typeof event.livemode === "boolean" && event.livemode !== liveKey) {
+      this.logger_.info(`Ignoring payout webhook ${event.id}: livemode ${event.livemode}`);
+      return null;
+    }
 
     const eventType = event.type as string;
 
@@ -446,31 +458,36 @@ export class PayoutProvider implements IPayoutProvider {
         "v2.core.account[configuration.recipient].capability_status_updated" ||
       eventType === "account.updated"
     ) {
-      const data = event.data.object as {
+      // Thin v2 events carry only related_object, never the account metadata.
+      const data = ((event as { data?: { object?: unknown } }).data?.object ?? {}) as {
         id?: string;
         metadata?: { account_id?: string };
       };
-
-      const payoutAccountId = data.metadata?.account_id;
-      if (!payoutAccountId) {
+      const referenceId = data.id ??
+        (event as { related_object?: { id?: string } }).related_object?.id;
+      if (typeof referenceId !== "string" || !referenceId) {
         throw new MedusaError(
           MedusaError.Types.UNEXPECTED_STATE,
-          `Stripe account ${data.id ?? "unknown"} missing metadata.account_id`
+          "Stripe account webhook without account id"
         );
       }
 
+      // Accounts v2 sets metadata in a second call after create, so the first
+      // account.updated can arrive without it. The service resolves by reference_id.
+      const accountId = data.metadata?.account_id;
       return {
         action: PayoutWebhookAction.ACCOUNT_AUTHORIZED,
         data: {
-          account_id: payoutAccountId,
+          account_id: typeof accountId === "string" && accountId ? accountId : null,
+          reference_id: referenceId,
         },
       };
     }
 
-    throw new MedusaError(
-      MedusaError.Types.UNEXPECTED_STATE,
-      `Unsupported event type: ${event.type}`
-    );
+    // The endpoint may be subscribed to more event types than this handler
+    // needs. A verified but unhandled event is not a failure: do not retry it.
+    this.logger_.info(`Ignoring payout webhook ${event.id}: unsupported type ${eventType}`);
+    return null;
   }
 
   private async createConnectedAccount(input: {

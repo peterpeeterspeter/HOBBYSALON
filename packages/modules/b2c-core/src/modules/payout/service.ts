@@ -22,9 +22,11 @@ import {
   getSmallestUnit,
   IPayoutProvider,
   PayoutAccountStatus,
+  PayoutWebhookActionAndDataResponse,
   PayoutWebhookActionPayload,
 } from "@mercurjs/framework";
 import { SELLER_PAYMENT_FEE_DATA_KEY } from "../../utils/payment-fee";
+import { resolvePayoutWebhookAccount } from "../../utils/payout-webhook-resolution";
 
 type InjectedDependencies = {
   payoutProvider: IPayoutProvider;
@@ -358,8 +360,18 @@ class PayoutModuleService extends MedusaService({
     return payoutReversal;
   }
 
-  async getWebhookActionAndData(input: PayoutWebhookActionPayload) {
-    return await this.provider_.getWebhookActionAndData(input);
+  /** Null: a verified event that needs no action (other mode, other type, or
+   * a Stripe account that belongs to no payout account here). Retrying such
+   * an event can never succeed, so it must not fail the subscriber. */
+  async getWebhookActionAndData(
+    input: PayoutWebhookActionPayload
+  ): Promise<PayoutWebhookActionAndDataResponse | null> {
+    const event = await this.provider_.getWebhookActionAndData(input);
+    if (!event) return null;
+    const matches = await this.listPayoutAccounts(
+      { reference_id: event.data.reference_id }, { select: ["id"], take: 2 }
+    );
+    return resolvePayoutWebhookAccount(event, matches);
   }
 }
 

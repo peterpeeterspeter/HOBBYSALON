@@ -46,6 +46,16 @@ export type PayoutWebhookActionAndDataResponse = {
   }
 }
 
+/** Provider-level result: account_id is null when the Stripe account carries
+ * no metadata.account_id. The module service then resolves it by reference_id. */
+export type PayoutWebhookAccountEvent = {
+  action: PayoutWebhookAction
+  data: {
+    account_id: string | null
+    reference_id: string
+  }
+}
+
 export type InitializeOnboardingResponse = {
   data: Record<string, unknown>
 }
@@ -82,7 +92,8 @@ export interface IPayoutProvider {
   isRecipientTransfersActive(
     account: Stripe.Account | Record<string, unknown>
   ): boolean
+  /** Null means: a verified event this platform ignores (other mode, other type). */
   getWebhookActionAndData(
     payload: PayoutWebhookActionPayload
-  ): Promise<PayoutWebhookActionAndDataResponse>
+  ): Promise<PayoutWebhookAccountEvent | null>
 }
