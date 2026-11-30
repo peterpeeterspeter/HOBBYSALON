@@ -28,7 +28,7 @@ export default async function requestCreatedAdminNotifyHandler({
       channel: "email",
       template: ResendNotificationTemplates.ADMIN_SELLER_REQUEST_CREATED,
       content: {
-        subject: "Seller requested to join the platform",
+        subject: "Verkoper wil lid worden van het platform",
       },
       data: {
         data: {

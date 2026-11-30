@@ -17,18 +17,18 @@ export const SellerAccountSubmissionEmailTemplate: React.FC<Readonly<EmailTempla
       padding: 24,
       borderRadius: 10
     }}>
-      <h1>Hello, {data.user_name} 👋</h1>
-      <p>We are thrilled about your interest in collaborating with us.</p>
+      <h1>Hallo, {data.user_name} 👋</h1>
+      <p>We zijn heel blij met je interesse om met ons samen te werken.</p>
       <p>
-        Your application is currently being reviewed by our team. Please expect a response within [three] business days.
-        If your submission meets our criteria and is accepted, you will receive a confirmation email from us.
+        Je aanmelding wordt momenteel door ons team bekeken. Je mag een antwoord verwachten binnen drie werkdagen.
+        Als je inzending voldoet aan onze criteria en wordt aanvaard, ontvang je van ons een bevestigingsmail.
       </p>
       <p>
-        In the meantime, if you have any questions or need further assistance, feel free to reach out to us.
+        Heb je in de tussentijd vragen of hulp nodig? Neem dan gerust contact met ons op.
       </p>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: '#888', marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

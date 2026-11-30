@@ -25,7 +25,7 @@ export default async function sellerRequestAcceptedHandler({
     channel: "email",
     template: ResendNotificationTemplates.SELLER_ACCOUNT_UPDATES_APPROVAL,
     content: {
-      subject: `${storeData.store_name} - Seller account approved!`,
+      subject: `${storeData.store_name} - Je verkopersaccount is goedgekeurd!`,
     },
     data: { data: { user_name: requestData.member.name, store_name: storeData.store_name, storefront_url: storeData.storefront_url } },
   });

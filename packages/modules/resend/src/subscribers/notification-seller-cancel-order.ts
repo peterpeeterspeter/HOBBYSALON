@@ -44,7 +44,7 @@ export default async function sellerCancelOrderHandler({
     // Native notification idempotency skips successful sends on event retry.
     idempotency_key: `seller-cancel-order:${order.id}`,
     content: {
-      subject: `Your order #${order.display_id} has been canceled`,
+      subject: `Bestelling #${order.display_id} is geannuleerd`,
     },
     data: {
       data: {

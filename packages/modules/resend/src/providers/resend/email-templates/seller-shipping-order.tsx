@@ -36,11 +36,11 @@ interface EmailTemplateProps {
 export const SellerOrderShippingEmailTemplate: React.FC<Readonly<EmailTemplateProps>> = ({ data }) => {
   return (
     <div>
-      <h1>The order #{data.order.display_id} has been marked as shipped.</h1>
+      <h1>De bestelling #{data.order.display_id} is gemarkeerd als verzonden.</h1>
       <p>
         <div>
           <p>
-            <strong>Delivery Address:</strong>
+            <strong>Bezorgadres:</strong>
           </p>
           <p>
             {data.order.shipping_address.first_name} {data.order.shipping_address.last_name}
@@ -55,10 +55,10 @@ export const SellerOrderShippingEmailTemplate: React.FC<Readonly<EmailTemplatePr
           </p>
         </div>
       </p>
-      <p>Thank you for updating the status of the order. If you have any questions, please contact our support team.</p>
+      <p>Bedankt om de status van de bestelling bij te werken. Heb je vragen? Neem dan contact op met onze klantendienst.</p>
       <div style={{ marginTop: 32 }}>
-        <div>Best regards,</div>
-        <div style={{ fontWeight: 600 }}>The {data.store_name} Team</div>
+        <div>Met vriendelijke groeten,</div>
+        <div style={{ fontWeight: 600 }}>Het {data.store_name}-team</div>
         <div style={{ color: '#888', marginTop: 4 }}>{data.storefront_url}</div>
       </div>
     </div>

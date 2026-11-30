@@ -55,7 +55,7 @@ export default async function orderCreatedHandler({
         // Native notification idempotency skips successful sends on event retry.
         idempotency_key: `buyer-new-order:${order.id}`,
         content: {
-          subject: `Order Confirmation - #${order.display_id}`,
+          subject: `Bevestiging van je bestelling - #${order.display_id}`,
         },
         data: {
           data: {

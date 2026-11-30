@@ -25,7 +25,7 @@ export default async function sellerRequestRejectedHandler({
     channel: "email",
     template: ResendNotificationTemplates.SELLER_ACCOUNT_UPDATES_REJECTION,
     content: {
-      subject: `${storeData.store_name} - Seller account rejected!`,
+      subject: `${storeData.store_name} - Je verkopersaccount is afgekeurd`,
     },
     data: {
       data: {

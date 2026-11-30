@@ -23,7 +23,7 @@ export default async function passwordResetHandler({
     channel: "email",
     template: ResendNotificationTemplates.FORGOT_PASSWORD,
     content: {
-      subject: `${storeData.store_name} - Reset password request`,
+      subject: `${storeData.store_name} - Aanvraag om wachtwoord opnieuw in te stellen`,
     },
     data: {
       data: {

@@ -33,7 +33,7 @@ export default async function buyerAccountCreatedHandler({
     channel: "email",
     template: ResendNotificationTemplates.BUYER_ACCOUNT_CREATED,
     content: {
-      subject: `Welcome to ${storeData.store_name}, ${customer.first_name || ""}!`,
+      subject: `Welkom bij ${storeData.store_name}, ${customer.first_name || ""}!`,
     },
     data: {
       data: {

@@ -46,7 +46,7 @@ export default async function sellerProductRequestRejectedHandler({
     channel: "email",
     template: ResendNotificationTemplates.SELLER_PRODUCT_REJECTED,
     content: {
-      subject: `${storeData.store_name} - Product rejected!`,
+      subject: `${storeData.store_name} - Je product is afgekeurd`,
     },
     data: { data: { product_title: productRequest.data.title, store_name: storeData.store_name, storefront_url: storeData.storefront_url } },
   });

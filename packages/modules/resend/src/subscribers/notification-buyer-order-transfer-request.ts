@@ -105,7 +105,7 @@ export default async function orderTransferRequestedHandler({
       channel: "email",
       template: ResendNotificationTemplates.BUYER_ORDER_TRANSFER_REQUEST,
       content: {
-        subject: `Order Transfer Request - #${order.display_id}`,
+        subject: `Verzoek tot overname van bestelling - #${order.display_id}`,
       },
       data: {
         data: {

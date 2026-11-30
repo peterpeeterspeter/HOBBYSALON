@@ -24,7 +24,7 @@ export default async function sellerTeamInviteHandler({
     channel: "email",
     template: ResendNotificationTemplates.SELLER_TEAM_MEMBER_INVITATION,
     content: {
-      subject: `You've been invited to join a team on ${storeData.store_name}`,
+      subject: `Je bent uitgenodigd om lid te worden van een team op ${storeData.store_name}`,
     },
     data: {
       data: {
