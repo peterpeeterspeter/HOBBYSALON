@@ -3,7 +3,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils'
 
 import { SELLER_ORDER_LINK } from '@mercurjs/framework'
 
-import { createOrderReturnRequestWorkflow } from '../../../../workflows/order-return-request/workflows'
+import { createOrderReturnRequestWorkflow } from '../../../workflows/order-return-request/workflows'
 import { adminReturnOrderRequestConfig } from './query-config'
 import { AdminCreateOrderReturnRequestType } from './validators'
 
