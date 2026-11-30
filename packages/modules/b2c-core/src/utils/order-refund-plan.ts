@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { MathBN, MedusaError } from '@medusajs/framework/utils'
 import { allocateRefundAndReversal } from './refund-allocation'
+import { readSellerPaymentFeeMajor } from './payment-fee'
 import {
   calculateReturnRefundAmount,
   type ReturnRefundLine,
@@ -21,6 +22,7 @@ export type OrderRefundSnapshot = {
   } | null
   payouts?: {
     id: string; amount: Amount; currency_code: string
+    data?: Record<string, unknown> | null
     reversals?: { amount: Amount }[]
   }[]
 }
@@ -139,6 +141,9 @@ export function allocateOrderRefund(
   const commissionAmount = payout ? Number(commissionLines.reduce(
     (sum, line) => MathBN.add(sum, nonnegativeRefundAmount(line.value)), MathBN.convert(0)
   ).toString()) : 0
+  // Prefer the fee frozen on the payout at transfer time. Legacy payouts without
+  // the key keep 0 so pre-fee transfers are not over-reversed.
+  const paymentFeeAmount = payout ? readSellerPaymentFeeMajor(payout.data) : 0
   const requested = request.kind === 'return' ? calculateReturnRefundAmount({
     // Native graph totals/quantities can be Medusa BigNumber objects. Normalize
     // at this adapter boundary; never replace a missing paid total with price.
@@ -154,7 +159,7 @@ export function allocateOrderRefund(
   const allocation = allocateRefundAndReversal({ currencyCode: currency_code,
     capturedAmount: captured, alreadyRefundedAmount: alreadyRefunded,
     transferredAmount: transferred, alreadyReversedAmount: alreadyReversed,
-    commissionAmount, requestedCustomerRefund: requested })
+    commissionAmount, paymentFeeAmount, requestedCustomerRefund: requested })
   return { order_id: input.order_id, operation_id: input.operation_id, scope_id: input.scope_id,
     split_order_payment_id: split?.id ?? null, payout_id: payout?.id ?? null, currency_code,
     customerRefund: allocation.customerRefund, sellerReversal: allocation.sellerReversal }

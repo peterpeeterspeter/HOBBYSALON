@@ -1,7 +1,8 @@
 /**
  * Hobbysalon commission rate resolver.
  * Commission base is line item subtotal (item.total), excluding shipping lines.
- * Payment/checkout fees are tracked separately from commission (see payout step).
+ * Payment/checkout fees are tracked separately from commission and withheld in
+ * the payout step (`allocateSellerPaymentFeeShare` + platform retention).
  */
 export const HOBBYSALON_COMMISSION_RATES = {
   handmade: 0.06,

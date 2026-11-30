@@ -50,12 +50,23 @@ export type InitializeOnboardingResponse = {
   data: Record<string, unknown>
 }
 
+export type ChargeProcessingFee = {
+  /** Stripe balance_transaction.fee in the charge currency's minor units. */
+  fee_minor: number
+  currency: string
+}
+
 export interface IPayoutProvider {
   createPayout(input: ProcessPayoutInput): Promise<ProcessPayoutResponse>
   createPayoutAccount(
     input: CreatePayoutAccountInput
   ): Promise<CreatePayoutAccountResponse>
   reversePayout(input: ReversePayoutInput): Promise<Stripe.TransferReversal>
+  /**
+   * Stripe processing fee for a captured charge (balance_transaction.fee).
+   * Required before seller transfers so marketplace fees can be withheld.
+   */
+  retrieveChargeProcessingFee(chargeId: string): Promise<ChargeProcessingFee>
   /**
    * Initialize the onboarding process for a payout account.
    */

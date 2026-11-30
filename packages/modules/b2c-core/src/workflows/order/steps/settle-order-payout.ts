@@ -14,6 +14,10 @@ import {
 } from '../../../utils/payout-execution'
 import { refundMoney, remainingSellerEntitlement } from '../../../utils/refund-money'
 import { assertSellerPayoutsReleased } from '../../../utils/payout-release-gate'
+import {
+  allocateSellerPaymentFeeShare,
+  readSellerPaymentFeeMajor,
+} from '../../../utils/payment-fee'
 
 function scalar(value: any): number {
   if (value == null) throw new Error('Missing payout amount')
@@ -28,7 +32,7 @@ function minor(value: any, currency: string): bigint {
   if (!MathBN.eq(money.fromMinor(units), value)) throw new Error('Payout amount is not currency-exact')
   return units
 }
-function receipt(payout: any, plan: PayoutPlan, expectedId?: string | null) {
+function receipt(payout: any, plan: PayoutPlan, expectedId?: string | null, expectedPaymentFee?: number) {
   const data = payout?.data
   const destination = typeof data?.destination === 'string' ? data.destination : data?.destination?.id
   const source = typeof data?.source_transaction === 'string' ? data.source_transaction : data?.source_transaction?.id
@@ -38,6 +42,13 @@ function receipt(payout: any, plan: PayoutPlan, expectedId?: string | null) {
       BigInt(data.amount) !== minor(plan.amount, plan.currency) || data.currency !== plan.currency ||
       destination !== plan.account_reference_id || source !== plan.source_transaction ||
       data.metadata?.transaction_id !== plan.transaction_id) throw new Error('Payout receipt does not match frozen plan')
+  if (expectedPaymentFee !== undefined) {
+    const storedFee = readSellerPaymentFeeMajor(data)
+    minor(storedFee, plan.currency)
+    if (!MathBN.eq(storedFee, expectedPaymentFee)) {
+      throw new Error('Payout receipt payment fee does not match settlement')
+    }
+  }
   return { payout_id: payout.id as string, transfer_id: data.id as string }
 }
 
@@ -57,6 +68,9 @@ export const settleOrderPayoutStep = createStep('settle-order-payout', async (in
   }
   const links = async () => (await query.graph({ entity: orderPayoutLink.entryPoint,
     fields: ['order_id', 'payout_id'], filters: { order_id: input.order_id } })).data
+  // Kept outside the durable payout_execution.plan JSON (strict key set). Frozen
+  // onto payout.data when the transfer is created for refund math.
+  let sellerPaymentFeeMajor = 0
   try {
     const initial = await readOrder()
     const scope_id = initial.split_order_payment?.payment_collection_id
@@ -104,7 +118,10 @@ export const settleOrderPayoutStep = createStep('settle-order-payout', async (in
           if (!foundTarget || captured <= 0n || refunded > captured || totalCaptured !== nativeCaptured || totalRefunded !== nativeRefunded) throw new Error('Payout balances do not match payment')
           const source = payment.data?.latest_charge
           const source_transaction = typeof source === 'string' ? source : source?.id
-          if (typeof source_transaction !== 'string' || !source_transaction.startsWith('ch_')) throw new Error('Missing captured source charge')
+          if (typeof source_transaction !== 'string' ||
+              !(source_transaction.startsWith('ch_') || source_transaction.startsWith('py_'))) {
+            throw new Error('Missing captured source charge')
+          }
           const ids = (order.items ?? []).map(item => item.id)
           if (!ids.length || new Set(ids).size !== ids.length) throw new Error('Invalid payout items')
           const { data: commission } = await query.graph({ entity: 'commission_line', fields: ['item_line_id', 'value'], filters: { item_line_id: ids } })
@@ -113,14 +130,24 @@ export const settleOrderPayoutStep = createStep('settle-order-payout', async (in
           // MathBN, then apply the existing cumulative refund rounding policy.
           let commissionTotal = MathBN.convert(0)
           for (const line of commission) { scalar(line.value); commissionTotal = MathBN.add(commissionTotal, line.value) }
-          const money = refundMoney(currency), fee = money.toMinor(scalar(commissionTotal))
-          if (fee > captured) throw new Error('Commission exceeds capture')
+          const money = refundMoney(currency)
+          const commissionMinor = money.toMinor(scalar(commissionTotal))
+          if (commissionMinor > captured) throw new Error('Commission exceeds capture')
+          const processingFee = await service.retrieveChargeProcessingFee(source_transaction)
+          if (processingFee.currency !== currency) throw new Error('Payment fee currency mismatch')
+          const sellerFeeMinor = allocateSellerPaymentFeeShare(
+            BigInt(processingFee.fee_minor), captured, totalCaptured
+          )
+          const platformRetention = commissionMinor + sellerFeeMinor
           const relation = await resolveSellerPayoutAccountRelation(query, order.seller.id)
           const account = relation?.payout_account
           if (!account || relation?.payout_account_id !== account.id || account.status !== PayoutAccountStatus.ACTIVE ||
               !account.reference_id?.startsWith('acct_')) throw new Error('Active seller payout account required')
-          const amount = money.fromMinor(remainingSellerEntitlement(captured, fee, refunded))
+          const amount = money.fromMinor(remainingSellerEntitlement(captured, platformRetention, refunded))
+          const payment_fee = money.fromMinor(sellerFeeMinor)
           minor(amount, currency)
+          minor(payment_fee, currency)
+          sellerPaymentFeeMajor = payment_fee
           return { amount, currency, account_id: account.id, account_reference_id: account.reference_id,
             source_transaction, transaction_id: input.order_id }
         },
@@ -129,9 +156,11 @@ export const settleOrderPayoutStep = createStep('settle-order-payout', async (in
           // dispatch, and validate its returned actual destination against plan.
           const account = await service.retrievePayoutAccount(plan.account_id)
           if (account.reference_id !== plan.account_reference_id || account.status !== PayoutAccountStatus.ACTIVE) throw new Error('Payout account changed')
+          minor(sellerPaymentFeeMajor, plan.currency)
           const payout = await withPayoutDispatchPlan(plan, () => service.createPayout({ amount: plan.amount, currency_code: plan.currency,
-            account_id: plan.account_id, transaction_id: plan.transaction_id, source_transaction: plan.source_transaction }))
-          return receipt(payout, plan)
+            account_id: plan.account_id, transaction_id: plan.transaction_id, source_transaction: plan.source_transaction,
+            payment_fee: sellerPaymentFeeMajor }))
+          return receipt(payout, plan, undefined, sellerPaymentFeeMajor)
         },
         link: async payoutId => {
           await container.resolve(ContainerRegistrationKeys.LINK).create([{
@@ -145,7 +174,10 @@ export const settleOrderPayoutStep = createStep('settle-order-payout', async (in
             if (actual.length || row.payout_id || row.transfer_id) throw new Error('Invalid zero payout evidence')
           } else {
             if (actual.length !== 1 || actual[0].order_id !== input.order_id || actual[0].payout_id !== row.payout_id) throw new Error('Payout link mismatch')
-            const proof = receipt(await service.retrievePayout(row.payout_id!), row.plan, row.payout_id)
+            // Replay verifies Stripe transfer fields; fee was frozen at create and
+            // must remain present for refund allocation.
+            const stored = await service.retrievePayout(row.payout_id!)
+            const proof = receipt(stored, row.plan, row.payout_id, readSellerPaymentFeeMajor(stored.data))
             if (proof.transfer_id !== row.transfer_id) throw new Error('Payout transfer mismatch')
           }
         },

@@ -26,6 +26,11 @@ export type CreatePayoutDTO = {
   account_id: string
   transaction_id: string
   source_transaction: string
+  /**
+   * This seller's Stripe processing-fee share in major units. Frozen onto
+   * `payout.data` for refund/reversal math. Required for positive transfers.
+   */
+  payment_fee: BigNumberInput
 }
 
 export type CreatePayoutReversalDTO = {

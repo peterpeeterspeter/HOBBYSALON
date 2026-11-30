@@ -84,8 +84,9 @@ test('zero entitlement records completion with no transfer or link',async()=>{
 test('completed payout with changed collection cannot replay',async()=>{
  const h=executionHarness();await h.run();await assert.rejects(executePayout(h.locks,h.store,{order_id:'order_a',scope_id:'other'},h.callbacks))
 })
-const payoutMoney=load('utils/refund-money.ts','refundMoney,remainingSellerEntitlement')
-const amounts=load('workflows/order/steps/settle-order-payout.ts','scalar,minor',{MathBN,...payoutMoney,createStep:()=>null})
+const payoutMoney=load('utils/refund-money.ts','refundMoney,remainingSellerEntitlement,roundRefundRatio')
+const paymentFee=load('utils/payment-fee.ts','allocateSellerPaymentFeeShare,readSellerPaymentFeeMajor,SELLER_PAYMENT_FEE_DATA_KEY',{...payoutMoney})
+const amounts=load('workflows/order/steps/settle-order-payout.ts','scalar,minor',{MathBN,...payoutMoney,...paymentFee,createStep:()=>null})
 for(const currency of ['eur','jpy','kwd'])test(`real Medusa decimal conversion is currency exact ${currency}`,()=>{
  const value=currency==='jpy'?9:currency==='kwd'?9.123:9.12
  assert.equal(amounts.scalar(new BigNumber(value)),value)
@@ -93,7 +94,7 @@ for(const currency of ['eur','jpy','kwd'])test(`real Medusa decimal conversion i
  assert.throws(()=>amounts.minor(new BigNumber('1.0001'),currency))
 })
 
-function adapterHarness(change=()=>{}) {
+function adapterHarness(change=()=>{}, { fee_minor=0 } = {}) {
  const h=executionHarness(), records=[],events=[], financial=[]
  const order={id:'order_a',status:'pending',currency_code:'eur',seller:{id:'seller_a'},items:[{id:'item_a'}],
    split_order_payment:{id:'split_a',payment_collection_id:'collection_a',currency_code:'eur',captured_amount:new BigNumber(10),refunded_amount:new BigNumber(0)},payment_collections:[{id:'collection_a'}]}
@@ -105,9 +106,23 @@ function adapterHarness(change=()=>{}) {
  const query={graph:async({entity})=>({data:entity==='order'?[order]:entity==='order_payout'?records:entity==='payment_collection'?
   [{id:'collection_a',currency_code:'eur',payments:[{id:'payment_a'}]}]:entity==='payment'?[payment]:entity==='split_order_payment'?splits:commission})}
  let payout
- const service={retrievePayoutAccount:async()=>account,createPayout:async input=>{financial.push(input);payout={id:'pout_a',payout_account_id:account.id,amount:input.amount,currency_code:input.currency_code,data:{...transfer,amount:Math.round(input.amount*100)}};return payout},retrievePayout:async()=>payout}
+ const service={
+  retrievePayoutAccount:async()=>account,
+  retrieveChargeProcessingFee:async(chargeId)=>{
+   assert.equal(chargeId,'ch_a')
+   return { fee_minor, currency: 'eur' }
+  },
+  createPayout:async input=>{
+   financial.push(input)
+   assert.ok(Number.isFinite(input.payment_fee))
+   payout={id:'pout_a',payout_account_id:account.id,amount:input.amount,currency_code:input.currency_code,
+    data:{...transfer,amount:Math.round(input.amount*100),[paymentFee.SELLER_PAYMENT_FEE_DATA_KEY]:input.payment_fee}}
+   return payout
+  },
+  retrievePayout:async()=>payout,
+ }
  const {assertSellerPayoutsReleased}=load('utils/payout-release-gate.ts','assertSellerPayoutsReleased',{process})
- const bindings={MathBN,...payoutMoney,executePayout,withPayoutDispatchPlan,assertSellerPayoutsReleased,ContainerRegistrationKeys:{QUERY:'query',PG_CONNECTION:'pg',LINK:'link'},Modules:{ORDER:'order',EVENT_BUS:'events'},PAYOUT_MODULE:'payout',
+ const bindings={MathBN,...payoutMoney,...paymentFee,executePayout,withPayoutDispatchPlan,assertSellerPayoutsReleased,ContainerRegistrationKeys:{QUERY:'query',PG_CONNECTION:'pg',LINK:'link'},Modules:{ORDER:'order',EVENT_BUS:'events'},PAYOUT_MODULE:'payout',
   PayoutAccountStatus:{ACTIVE:'active'},PayoutWorkflowEvents:{SUCCEEDED:'succeeded',FAILED:'failed'},orderPayoutLink:{entryPoint:'order_payout'},
   resolveSellerPayoutAccountRelation:async()=>({payout_account_id:'pa_a',payout_account:account}),
   createPostgresSettlementStore:()=>h.locks,createPostgresPayoutExecutionStore:()=>h.store,createStep:(_,fn)=>fn,StepResponse:class{constructor(value){this.value=value}}}
@@ -154,6 +169,31 @@ test('multi-seller collection reconciles aggregate captures/refunds but transfer
  })
  await a.run();assert.equal(a.financial.length,1);assert.equal(a.financial[0].amount,9)
 })
+test('seller transfer withholds this seller share of the Stripe processing fee',async()=>{
+ // €10 capture, €1 commission, €0.50 Stripe fee → transfer €8.50
+ const a=adapterHarness(()=>{}, { fee_minor: 50 })
+ await a.run()
+ assert.equal(a.financial.length,1)
+ assert.equal(a.financial[0].amount,8.5)
+ assert.equal(a.financial[0].payment_fee,0.5)
+ assert.equal(a.h.record().plan.amount,8.5)
+})
+test('multi-seller fee share is proportional to this seller capture',async()=>{
+ // Collection €30, this seller €10, Stripe fee €0.90 → seller fee €0.30, commission €1 → transfer €8.70
+ const a=adapterHarness(({payment,splits})=>{
+  payment.captures[0].amount=new BigNumber(30)
+  splits.push({id:'split_b',payment_collection_id:'collection_a',currency_code:'eur',captured_amount:new BigNumber(20),refunded_amount:new BigNumber(0)})
+ }, { fee_minor: 90 })
+ await a.run()
+ assert.equal(a.financial[0].amount,8.7)
+ assert.equal(a.financial[0].payment_fee,0.3)
+})
+test('missing Stripe processing fee blocks payout before transfer',async()=>{
+ const a=adapterHarness()
+ a.deps.payout.retrieveChargeProcessingFee=async()=>{throw new Error('Charge processing fee unavailable')}
+ await assert.rejects(a.run(),/processing fee/)
+ assert.equal(a.financial.length,0)
+})
 for(const defect of ['missing','duplicate','wrong-currency','over-refunded'])test(`aggregate split ${defect} cannot authorize payout`,async()=>{
  const a=adapterHarness(({splits})=>{
   if(defect==='missing')splits.length=0
@@ -177,11 +217,18 @@ test('actual refund wrapper checks unresolved payouts before existing settlement
  let locked=false,dispatch=0,checks=0
  const bindings={ContainerRegistrationKeys:{QUERY:'query',PG_CONNECTION:'pg'},OrderStatus:{CANCELED:'canceled'},MathBN,
   createStep:(_,fn)=>fn,StepResponse:class{},snapshotOrderRefundRequest:input=>({request:input,operation_id:'refund_a',fingerprint:'f'}),
-  orderRefundScope:()=> 'collection_a',createPostgresSettlementStore:()=>({withScopeLock:async(_,fn)=>{locked=true;try{return await fn({})}finally{locked=false}}}),
+  orderRefundScope:()=> 'collection_a',
+  withCommerceOrderLock:async(_container,_orderId,work)=>work(),
+  assertCommerceFinancialLock:()=>{},
+  assertCommerceRefundQuarantineClear:async()=>{},
+  withRefundEffectFence:(_check,work)=>work(),
+  orderRefundScopeFields:['id'],
+  createPostgresSettlementStore:()=>({withScopeLock:async(_,fn)=>{locked=true;try{return await fn({assertActive:()=>{}})}finally{locked=false}}}),
   createPostgresPayoutExecutionStore:()=>({assertScopeResolved:async()=>{assert.ok(locked);checks++;throw Error('unresolved payout')},get:async()=>null}),
   executeSettlement:async(store,input)=>store.withScopeLock(input.scope_id,async()=>{dispatch++})}
  const {settleOrderRefundStep}=load('workflows/order/steps/settle-order-refund.ts','settleOrderRefundStep',bindings)
- for(let retry=0;retry<2;retry++)await assert.rejects(settleOrderRefundStep({kind:'return',order_id:'order_a',scope_order:{id:'order_a'}},{container:{resolve:()=>({})}}))
+ const container={resolve:(key)=>key==='query'?{graph:async()=>({data:[{id:'order_a',split_order_payment:{id:'split_a',payment_collection_id:'collection_a'}}]})} : {}}
+ for(let retry=0;retry<2;retry++)await assert.rejects(settleOrderRefundStep({kind:'return',order_id:'order_a',scope_order:{id:'order_a'}},{container}))
  assert.equal(checks,2);assert.equal(dispatch,0)
 })
 test('migration emits permanent append-only ledger and refuses rollback',async()=>{
