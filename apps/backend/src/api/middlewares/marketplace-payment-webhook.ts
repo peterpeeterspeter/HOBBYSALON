@@ -34,7 +34,7 @@ export async function routeMarketplacePaymentWebhook(req: any, res: any, next: a
     const envelope = sealMarketplacePayment(processed, rawEvent, { cart_id: context.cart.id,
       payment_collection_id: context.session.payment_collection_id, payment_intent_id: rawEvent.data.object.id })
     await marketplacePaymentContext(req.scope, openMarketplacePayment(envelope))
-    await req.scope.resolve(Modules.EVENT_BUS).emit({ name: MARKETPLACE_PAYMENT_WEBHOOK, data: envelope }, { delay: 5000, attempts: 3 })
+    await req.scope.resolve(Modules.EVENT_BUS).emit({ name: MARKETPLACE_PAYMENT_WEBHOOK, data: envelope }, { delay: 5000, attempts: 5, backoff: { type: 'exponential', delay: 5000 } })
     return res.sendStatus(200)
   } catch {
     // Never fall back to native completion when financial bindings are missing.

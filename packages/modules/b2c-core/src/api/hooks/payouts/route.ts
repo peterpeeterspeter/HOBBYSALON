@@ -17,7 +17,8 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     },
     {
       delay: 5000,
-      attempts: 3
+      attempts: 5,
+      backoff: { type: 'exponential', delay: 5000 }
     }
   )
 
