@@ -12,32 +12,43 @@ import { SocialFollowBanner } from "@/components/home/SocialFollowBanner";
 import { SOCIAL_PROFILE_URLS } from "@/config/social";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/container";
-import { getAuthUser } from "@/lib/auth/session";
+import { ResumableProjectStrip } from "@/components/home/ResumableProjectStrip";
 import { homeHeroCopy } from "@/lib/markets/discovery-preference";
+import { MARKETS } from "@/lib/markets/config";
+import type { MarketResolution } from "@/lib/markets/resolve";
 import { buildRegionalPageMetadata } from "@/lib/markets/regional-seo";
-import { getRequestMarket } from "@/lib/markets/request";
 import { marketSeoDecision } from "@/lib/markets/seo-policy";
 import {
   getHomePageData,
   homeWeekendAgendaHref,
 } from "@/lib/services/home-page";
-import { listResumableSavedProjects } from "@/lib/profile/resumable-saved-project-service";
 import { absoluteUrl } from "@/lib/seo";
 
 export const revalidate = 300;
 
+/**
+ * The homepage is the same page for every anonymous reader. Resolving the
+ * market from the request host turned it into a dynamic route and made
+ * `revalidate = 300` a no-op; it now builds against the BE market, which is
+ * the only market with a host and an indexed canonical today.
+ */
+const DEFAULT_MARKET_RESOLUTION: MarketResolution = {
+  market: MARKETS.BE,
+  trustedHost: true,
+  preview: false,
+  ignoredResidenceCountry: null,
+};
+
 export async function generateMetadata(): Promise<Metadata> {
-  const resolution = await getRequestMarket();
   return buildRegionalPageMetadata({
     path: "/",
-    decision: marketSeoDecision(resolution),
+    decision: marketSeoDecision(DEFAULT_MARKET_RESOLUTION),
   });
 }
 
 export default async function HomePage() {
-  const resolution = await getRequestMarket();
-  const seo = marketSeoDecision(resolution);
-  const marketCode = resolution.market.marketCode;
+  const seo = marketSeoDecision(DEFAULT_MARKET_RESOLUTION);
+  const marketCode = DEFAULT_MARKET_RESOLUTION.market.marketCode;
   const origin = seo.canonicalOrigin;
   const hero = homeHeroCopy(marketCode);
   const data = await getHomePageData(marketCode).catch(() => ({
@@ -50,18 +61,6 @@ export default async function HomePage() {
     materials: [],
     makersmarkt: [],
   }));
-
-  let resumableProject: Awaited<
-    ReturnType<typeof listResumableSavedProjects>
-  >[number] | null = null;
-  try {
-    const user = await getAuthUser();
-    if (user?.id) {
-      [resumableProject] = await listResumableSavedProjects(user.id);
-    }
-  } catch {
-    resumableProject = null;
-  }
 
   const orgSchema = {
     "@context": "https://schema.org",
@@ -104,26 +103,7 @@ export default async function HomePage() {
         intro={hero.intro}
       />
 
-      {resumableProject ? (
-        <Container className="py-5">
-          <div className="flex flex-col gap-2 border-b border-[var(--border)] py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <div>
-              <p className="text-[15px] font-semibold text-[var(--foreground)]">
-                Verder met je project
-              </p>
-              <p className="mt-1 text-[15px] text-[var(--muted)]">
-                {resumableProject.source.title}
-              </p>
-            </div>
-            <Link
-              href={`/profile/start/${resumableProject.entityType}/${resumableProject.entityId}`}
-              className="inline-flex min-h-11 shrink-0 items-center font-bold text-[var(--accent)] underline underline-offset-4"
-            >
-              Ga verder
-            </Link>
-          </div>
-        </Container>
-      ) : null}
+      <ResumableProjectStrip />
 
       <div className="border-b border-[var(--border)] bg-[var(--section-alt)]">
         <Container className="py-8 sm:py-10">
