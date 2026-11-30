@@ -6,6 +6,7 @@ import { listEventsByIds } from "@/lib/platform/queries/events";
 import { listApprovedCommunityGalleryForArticle } from "@/lib/platform/queries/projects";
 import { getEntityConnections } from "@/lib/platform/queries/entity-links";
 import { listNextLearningPathArticleIds } from "@/lib/platform/queries/learning-paths";
+import { unstable_cache } from "next/cache";
 import { createPlatformClient } from "@/lib/platform/client";
 import { getMedusaProduct } from "@/lib/commerce/medusa/products";
 import {
@@ -141,7 +142,7 @@ function rankCreatorProductsForArticle(
   });
 }
 
-export async function getArticlePageData(slug: string): Promise<ArticlePageData> {
+async function loadArticlePageData(slug: string): Promise<ArticlePageData> {
   const article = await getArticleBySlug(slug);
   if (!article) {
     return {
@@ -305,4 +306,25 @@ export async function getArticlePageData(slug: string): Promise<ArticlePageData>
     relatedEvents,
     communityProjects,
   };
+}
+
+/**
+ * Article pages are anonymous and identical for every reader, so the payload
+ * is cached per slug. Without this the page forced a dynamic render even after
+ * the ISR directive, because the Supabase client is not fetch-cached.
+ *
+ * Market is part of the key: BE and NL render different canonical origins.
+ */
+const articlePageCached = unstable_cache(
+  async (slug: string, _marketCode: string): Promise<ArticlePageData> =>
+    loadArticlePageData(slug),
+  ["article-page-v1"],
+  { revalidate: 3600, tags: ["articles"] }
+);
+
+export async function getArticlePageData(
+  slug: string,
+  marketCode: string = "BE"
+): Promise<ArticlePageData> {
+  return articlePageCached(slug, marketCode);
 }
