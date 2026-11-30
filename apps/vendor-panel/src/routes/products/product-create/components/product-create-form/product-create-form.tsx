@@ -13,6 +13,7 @@ import {
   useExtendableForm,
 } from "../../../../../extensions"
 import { useCreateProduct } from "../../../../../hooks/api/products"
+import { useStockLocations, useUpdateOnboarding } from "../../../../../hooks/api"
 import { uploadFilesQuery } from "../../../../../lib/client"
 import {
   PRODUCT_CREATE_FORM_DEFAULTS,
@@ -82,6 +83,9 @@ export const ProductCreateForm = ({
   })
 
   const { mutateAsync, isPending } = useCreateProduct()
+  const { mutateAsync: recalculateOnboarding } = useUpdateOnboarding()
+  const { stock_locations } = useStockLocations({ limit: 1 })
+  const hasStockLocation = (stock_locations?.length || 0) > 0
 
   /**
    * TODO: Important to revisit this - use variants watch so high in the tree can cause needless rerenders of the entire page
@@ -211,14 +215,27 @@ export const ProductCreateForm = ({
         })),
       },
       {
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
+          try {
+            await recalculateOnboarding()
+          } catch {
+            // Onboarding refresh is best-effort; product create already succeeded.
+          }
+
           toast.success(
             t("products.create.successToast", {
               title: data.product.title,
             })
           )
 
-          handleSuccess(`../${data.product.id}`)
+          if (hasStockLocation) {
+            handleSuccess(`../${data.product.id}/edit-stocks-and-prices`)
+          } else {
+            toast.warning(
+              "Maak eerst een voorraadlocatie aan onder Verzending, daarna kan je voorraad toevoegen."
+            )
+            handleSuccess(`../${data.product.id}`)
+          }
         },
         onError: (error) => {
           toast.error(error.message)

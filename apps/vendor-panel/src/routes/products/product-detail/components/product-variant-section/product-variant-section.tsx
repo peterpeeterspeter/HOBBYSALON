@@ -1,4 +1,4 @@
-import { Component } from "@medusajs/icons"
+import { Buildings, Component } from "@medusajs/icons"
 import { ExtendedAdminProduct, ExtendedAdminProductVariant } from "../../../../../types/products"
 import {
   Badge,
@@ -12,6 +12,7 @@ import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { createColumnHelper } from "@tanstack/react-table"
 
+import { ActionMenu } from "../../../../../components/common/action-menu"
 import { _DataTable } from "../../../../../components/table/data-table"
 import { useProductVariants } from '../../../../../hooks/api'
 import { useInventoryItemLevels } from "../../../../../hooks/api"
@@ -56,6 +57,19 @@ export const ProductVariantSection = ({
     <Container className="divide-y p-0">
       <div className="flex items-center justify-between px-6 py-4">
         <Heading level="h2">{t("products.variants.header")}</Heading>
+        <ActionMenu
+          groups={[
+            {
+              actions: [
+                {
+                  label: t("products.variants.editStocksAndPrices.header"),
+                  to: "edit-stocks-and-prices",
+                  icon: <Buildings />,
+                },
+              ],
+            },
+          ]}
+        />
       </div>
       <_DataTable
         table={table}

@@ -9,7 +9,7 @@ import { Form } from "../../../../../components/common/form"
 import { RouteDrawer, useRouteModal } from "../../../../../components/modals"
 import { KeyboundForm } from "../../../../../components/utilities/keybound-form"
 import { StoreVendor } from "../../../../../types/user"
-import { useUpdateMe } from "../../../../../hooks/api"
+import { useUpdateMe, useUpdateOnboarding } from "../../../../../hooks/api"
 import { MediaSchema } from "../../../../products/product-create/constants"
 import {
   FileType,
@@ -25,8 +25,8 @@ interface AdminFileResponse {
 
 
 export const EditStoreSchema = z.object({
-  name: z.string().min(1),
-  description: z.string().optional(),
+  name: z.string().min(1, "Naam is verplicht"),
+  description: z.string().min(1, "Omschrijving is verplicht"),
   phone: z.string().optional(),
   email: z.string().optional(),
   media: z.array(MediaSchema).optional(),
@@ -59,10 +59,10 @@ export const EditStoreForm = ({ seller }: { seller: StoreVendor }) => {
 
   const form = useForm<z.infer<typeof EditStoreSchema>>({
     defaultValues: {
-      name: seller.name,
-      description: seller.description,
-      phone: seller.phone,
-      email: seller.email,
+      name: seller.name || "",
+      description: seller.description || "",
+      phone: seller.phone || "",
+      email: seller.email || "",
       media: [],
     },
     resolver: zodResolver(EditStoreSchema),
@@ -75,6 +75,7 @@ export const EditStoreForm = ({ seller }: { seller: StoreVendor }) => {
   })
 
   const { mutateAsync, isPending } = useUpdateMe()
+  const { mutateAsync: recalculateOnboarding } = useUpdateOnboarding()
 
   const hasInvalidFiles = useCallback(
     (fileList: FileType[]) => {
@@ -147,9 +148,13 @@ export const EditStoreForm = ({ seller }: { seller: StoreVendor }) => {
         ...(photo ? { photo } : {}),
       },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
+          try {
+            await recalculateOnboarding()
+          } catch {
+            // Onboarding refresh is best-effort; store save already succeeded.
+          }
           toast.success("Winkel opgeslagen")
-
           handleSuccess()
         },
         onError: (error) => {
@@ -236,8 +241,12 @@ export const EditStoreForm = ({ seller }: { seller: StoreVendor }) => {
               render={({ field }) => (
                 <Form.Item>
                   <Form.Label>Omschrijving</Form.Label>
+                  <Form.Hint>
+                    Kort wat je winkel verkoopt. Dit is verplicht om je
+                    winkelgegevens af te ronden.
+                  </Form.Hint>
                   <Form.Control>
-                    <Textarea {...field} />
+                    <Textarea {...field} value={field.value || ""} />
                   </Form.Control>
                   <Form.ErrorMessage />
                 </Form.Item>

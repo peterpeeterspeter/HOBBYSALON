@@ -10,7 +10,8 @@ export const CompanySection = ({ seller }: { seller: StoreVendor }) => {
         <div>
           <Heading>Bedrijf</Heading>
           <Text size="small" className="text-ui-fg-subtle text-pretty">
-            Gegevens van je bedrijf
+            Adres, postcode, gemeente en land zijn verplicht om je
+            winkelgegevens af te ronden.
           </Text>
         </div>
         <ActionMenu

@@ -1,16 +1,86 @@
 import {
   AuthenticatedMedusaRequest,
+  MedusaContainer,
   MedusaResponse,
 } from "@medusajs/framework";
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils";
-import { createStockLocationsWorkflow } from "@medusajs/medusa/core-flows";
+import {
+  createInventoryLevelsWorkflow,
+  createStockLocationsWorkflow,
+} from "@medusajs/medusa/core-flows";
 
 import { IntermediateEvents } from "@mercurjs/framework";
 import { SELLER_MODULE } from "../../../modules/seller";
 
+import sellerInventoryItemLink from "../../../links/seller-inventory-item";
 import sellerStockLocationLink from "../../../links/seller-stock-location";
 import { fetchSellerByAuthActorId } from "../../../shared/infra/http/utils";
+import { recalculateOnboardingWorkflow } from "../../../workflows/seller/workflows";
 import { VendorCreateStockLocationType } from "./validators";
+
+/**
+ * Products created before the seller had a stock location never got
+ * inventory levels. Seed empty levels at the new location so the vendor
+ * panel stock editor can set quantities immediately.
+ */
+async function seedInventoryLevelsForSellerLocation(
+  container: MedusaContainer,
+  sellerId: string,
+  locationId: string
+) {
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+
+  const { data: sellerInventoryItems } = await query.graph({
+    entity: sellerInventoryItemLink.entryPoint,
+    fields: ["inventory_item_id"],
+    filters: { seller_id: sellerId },
+  })
+
+  const inventoryItemIds = [
+    ...new Set(
+      (sellerInventoryItems ?? [])
+        .map((row: { inventory_item_id?: string }) => row.inventory_item_id)
+        .filter((id): id is string => typeof id === "string" && id.length > 0)
+    ),
+  ]
+
+  if (!inventoryItemIds.length) {
+    return
+  }
+
+  const { data: existingLevels } = await query.graph({
+    entity: "inventory_level",
+    fields: ["id", "inventory_item_id"],
+    filters: {
+      inventory_item_id: inventoryItemIds,
+      location_id: locationId,
+    },
+  })
+
+  const existingItemIds = new Set(
+    (existingLevels ?? [])
+      .map((level: { inventory_item_id?: string }) => level.inventory_item_id)
+      .filter((id): id is string => typeof id === "string" && id.length > 0)
+  )
+
+  const missingLevels = inventoryItemIds
+    .filter((id) => !existingItemIds.has(id))
+    .map((inventory_item_id) => ({
+      inventory_item_id,
+      location_id: locationId,
+      stocked_quantity: 0,
+    }))
+
+  if (!missingLevels.length) {
+    return
+  }
+
+  await createInventoryLevelsWorkflow(container).run({
+    input: {
+      inventory_levels: missingLevels,
+    },
+  })
+}
 
 /**
  * @oas [post] /vendor/stock-locations
@@ -69,10 +139,21 @@ export const POST = async (
     },
   });
 
+  await seedInventoryLevelsForSellerLocation(
+    req.scope,
+    seller.id,
+    result[0].id
+  );
+
   const eventBus = req.scope.resolve(Modules.EVENT_BUS);
   await eventBus.emit({
     name: IntermediateEvents.STOCK_LOCATION_CHANGED,
     data: { id: result[0].id },
+  });
+
+  await recalculateOnboardingWorkflow.run({
+    container: req.scope,
+    input: seller.id,
   });
 
   const {

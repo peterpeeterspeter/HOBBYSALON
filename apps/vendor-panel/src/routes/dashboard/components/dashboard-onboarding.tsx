@@ -34,7 +34,7 @@ export const DashboardOnboarding = ({
       </div>
       <div className="px-6 py-4">
         <OnboardingRow
-          label="Vul je winkelgegevens in"
+          label="Vul je winkelgegevens in (omschrijving + bedrijfsadres)"
           state={store_information}
           link="/settings/store"
           buttonLabel="Invullen"

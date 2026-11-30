@@ -1,4 +1,4 @@
-import { PencilSquare, Trash } from "@medusajs/icons"
+import { Buildings, PencilSquare, Trash } from "@medusajs/icons"
 import { ExtendedAdminProduct } from "../../../../../types/products"
 import { Container, Heading, StatusBadge, usePrompt } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
@@ -77,6 +77,11 @@ export const ProductGeneralSection = ({
                     label: t("actions.edit"),
                     to: "edit",
                     icon: <PencilSquare />,
+                  },
+                  {
+                    label: t("products.variants.editStocksAndPrices.header"),
+                    to: "edit-stocks-and-prices",
+                    icon: <Buildings />,
                   },
                 ],
               },
