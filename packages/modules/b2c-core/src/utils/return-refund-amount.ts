@@ -46,7 +46,8 @@ function positiveDecimal(value: unknown): [bigint, bigint] {
 
 /**
  * Refund only explicitly selected units of paid merchandise, never shipping or
- * the remaining captured balance. Round each selected line share half-up to the
+ * the remaining captured balance. Shipping on a full return is added by
+ * withdrawalShippingRefund in order-refund-plan.ts. Round each selected line share half-up to the
  * currency's minor unit, then sum integer minor units. No cumulative return
  * ledger or cross-request rounding-residue policy is implied by this helper.
  */

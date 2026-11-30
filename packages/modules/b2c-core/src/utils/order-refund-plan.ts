@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { MathBN, MedusaError } from '@medusajs/framework/utils'
 import { allocateRefundAndReversal } from './refund-allocation'
+import { refundMoney } from './refund-money'
 import { readSellerPaymentFeeMajor } from './payment-fee'
 import {
   calculateReturnRefundAmount,
@@ -14,6 +15,7 @@ export type OrderRefundSnapshot = {
   status?: string
   currency_code: string
   items?: { id: string; quantity: Amount; total?: Amount }[]
+  shipping_methods?: { id: string; total?: Amount }[]
   fulfillments?: { canceled_at?: unknown }[]
   payment_collections?: { id: string; captured_amount?: Amount }[]
   split_order_payment?: {
@@ -106,6 +108,29 @@ function nonnegativeRefundDecimal(value: Amount | null | undefined): string {
 }
 
 /** Called only inside the settlement engine's plan callback, after requerying. */
+/**
+ * Shipping share of a return refund. A B2C return of every line at its full
+ * ordered quantity is a full withdrawal: the delivery cost must be refunded
+ * too (WER art. VI.50). A partial return refunds no shipping. The seller pays
+ * it through the normal seller reversal, as the shipping was paid to them.
+ */
+export function withdrawalShippingRefund(
+  order: Pick<OrderRefundSnapshot, 'items' | 'shipping_methods'>,
+  returnLines: readonly ReturnRefundLine[], currencyCode: string,
+): number {
+  const items = order.items ?? []
+  if (!items.length) return 0
+  const full = items.every((item) => {
+    const line = returnLines.find((l) => l.line_item_id === item.id)
+    return !!line && MathBN.eq(line.quantity, nonnegativeRefundDecimal(item.quantity))
+  })
+  if (!full) return 0
+  const money = refundMoney(currencyCode)
+  const minor = (order.shipping_methods ?? []).reduce(
+    (sum, method) => sum + money.toMinor(nonnegativeRefundAmount(method.total)), 0n)
+  return money.fromMinor(minor)
+}
+
 export function allocateOrderRefund(
   order: OrderRefundSnapshot, request: OrderRefundRequest,
   input: SettlementInput, commissionLines: { item_line_id: string; value: Amount }[]
@@ -144,7 +169,7 @@ export function allocateOrderRefund(
   // Prefer the fee frozen on the payout at transfer time. Legacy payouts without
   // the key keep 0 so pre-fee transfers are not over-reversed.
   const paymentFeeAmount = payout ? readSellerPaymentFeeMajor(payout.data) : 0
-  const requested = request.kind === 'return' ? calculateReturnRefundAmount({
+  const merchandise = request.kind === 'return' ? calculateReturnRefundAmount({
     // Native graph totals/quantities can be Medusa BigNumber objects. Normalize
     // at this adapter boundary; never replace a missing paid total with price.
     items: (order.items ?? []).filter(item => request.return_lines!.some(line => line.line_item_id === item.id))
@@ -153,6 +178,13 @@ export function allocateOrderRefund(
       })), returnLines: request.return_lines!, currencyCode: currency_code,
     requestedRefundAmount: request.requested_refund_amount,
   }) : Math.max(0, captured - alreadyRefunded)
+  const requested = request.kind === 'return'
+    ? (() => {
+        const money = refundMoney(currency_code)
+        const shipping = withdrawalShippingRefund(order, request.return_lines!, currency_code)
+        return money.fromMinor(money.toMinor(merchandise) + money.toMinor(shipping))
+      })()
+    : merchandise
   const tolerance = Math.min(1e-9, Number.EPSILON * Math.max(1, captured, alreadyRefunded) * 4)
   if (requested > captured - alreadyRefunded + tolerance) throw new Error('Return refund exceeds the remaining captured amount')
   if (requested > 0 && !split) throw new Error('Positive refund requires a split payment')
