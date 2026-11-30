@@ -79,6 +79,7 @@ export const FOOTER_SECTIONS = {
     { href: "/over-ons#contact", label: "Contact" },
     { href: "/privacy", label: "Privacy" },
     { href: "/terms", label: "Algemene voorwaarden" },
+    { href: "/terms/verkopers", label: "Verkopersovereenkomst" },
   ],
   zakelijk: [
     { href: "/partners", label: "Zakelijk samenwerken" },
