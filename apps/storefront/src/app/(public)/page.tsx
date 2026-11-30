@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { HomeAgendaTeaser } from "@/components/home/HomeAgendaTeaser";
 import { HomeDiscoverBlock } from "@/components/home/HomeDiscoverBlock";
 import { HomeHero } from "@/components/home/HomeHero";
