@@ -4,7 +4,8 @@ import { AnalyticsRouteTracker } from "@/components/analytics/AnalyticsRouteTrac
 import localFont from "next/font/local";
 import "./globals.css";
 import { AuthHashRedirect } from "@/components/auth/AuthHashRedirect";
-import { getRequestMarket } from "@/lib/markets/request";
+import { MARKETS } from "@/lib/markets/config";
+import type { MarketResolution } from "@/lib/markets/resolve";
 import { marketSeoDecision } from "@/lib/markets/seo-policy";
 import { marketDefaultRobots } from "@/lib/markets/page-seo";
 import {
@@ -69,9 +70,24 @@ const lato = localFont({
   display: "swap",
 });
 
+/**
+ * The root layout is the shell every public page inherits. It used to resolve
+ * the market from the request host, which turned every page in the app into a
+ * dynamic route regardless of its own `revalidate`. The market now comes from
+ * the route segment, so the shell is built once and pages can be prerendered.
+ *
+ * Defaults here describe the BE shell; a market that needs a different lang or
+ * ogLocale sets it on its own segment.
+ */
+const SHELL_MARKET: MarketResolution = {
+  market: MARKETS.BE,
+  trustedHost: true,
+  preview: false,
+  ignoredResidenceCountry: null,
+};
+
 export async function generateMetadata(): Promise<Metadata> {
-  const resolution = await getRequestMarket();
-  const seo = marketSeoDecision(resolution);
+  const seo = marketSeoDecision(SHELL_MARKET);
   const site = seo.canonicalOrigin || getSiteUrl();
 
   return {
@@ -117,8 +133,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const resolution = await getRequestMarket();
-  const seo = marketSeoDecision(resolution);
+  const seo = marketSeoDecision(SHELL_MARKET);
 
   return (
     <html lang={seo.htmlLang} className={`${quicksand.variable} ${lato.variable}`}>

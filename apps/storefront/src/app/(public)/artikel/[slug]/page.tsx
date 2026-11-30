@@ -2,12 +2,11 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Clock, Calendar } from "lucide-react";
 import { getArticlePageData } from "@/lib/services/article-page";
-import { getArticleBySlug } from "@/lib/platform/queries/articles";
+import { getArticleBySlug, listPublishedArticleSlugs } from "@/lib/platform/queries/articles";
 import {
   ProductCard,
 } from "@/components/cards";
 import { FavoriteToggleButton } from "@/components/shared/FavoriteToggleButton";
-import { StartSavedProjectButton } from "@/components/profile/StartSavedProjectButton";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MarkdownContent } from "@/components/content/markdown-content";
 import { toVideoEmbedUrl } from "@/lib/content/article-visibility";
@@ -15,9 +14,7 @@ import { DifficultyBadge } from "@/components/content/DifficultyBadge";
 import { PrintArticleButton } from "@/components/content/PrintArticleButton";
 import { CommunityGallery } from "@/components/content/CommunityGallery";
 import { GridLayout } from "@/components/layout/grid-layout";
-import { getAuthUser } from "@/lib/auth/session";
 import { isPrintableArticleType } from "@/lib/content/printable-article";
-import { isFavorite } from "@/lib/platform/queries/favorites";
 import { absoluteUrl, buildPageMetadata } from "@/lib/seo";
 import {
   buildBreadcrumbSchema,
@@ -29,10 +26,24 @@ import { splitArticleBodyForFeaturedImage } from "@/lib/content/article-mid-imag
 import { getDomainById } from "@/lib/platform/queries/domains";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+
+export const revalidate = 3600;
+
+/** New slugs render on first request, then stay in the ISR cache. */
+export const dynamicParams = true;
 
 type Props = { params: Promise<{ slug: string }> };
+
+/**
+ * Published slugs are known ahead of time, so each one can be prerendered at
+ * build time. Without this Next treats a dynamic segment as request-only and
+ * never writes it to the ISR cache. New slugs still render on first request,
+ * then get cached; `notFound()` marks a missing one so it is not retried.
+ */
+export async function generateStaticParams() {
+  const slugs = await listPublishedArticleSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
 
 const ARTICLE_TYPE_LABELS: Record<string, string> = {
   tutorial: "Tutorial",
@@ -95,11 +106,6 @@ export default async function ArticlePage({ params }: Props) {
   const hasSourceOffers = sourceMaterialOffers.some(material => material.offers.length > 0);
   const domain = article.domain_id ? await getDomainById(article.domain_id) : null;
   const breadcrumbTrail = buildArticleBreadcrumbTrail(article, domain);
-
-  const user = await getAuthUser();
-  const articleIsFavorite = user
-    ? await isFavorite(user.id, "article", article.id)
-    : false;
 
   const typeLabel = ARTICLE_TYPE_LABELS[article.article_type] ?? article.article_type;
   const bodyHalves = splitArticleBodyForFeaturedImage(
@@ -222,7 +228,7 @@ export default async function ArticlePage({ params }: Props) {
             <FavoriteToggleButton
               entityType="article"
               entityId={article.id}
-              isFavorited={articleIsFavorite}
+              isFavorited={false}
               nextPath={`/artikel/${article.slug}`}
             />
           </div>
@@ -238,26 +244,20 @@ export default async function ArticlePage({ params }: Props) {
         <section className="article-print-interactions mb-8 rounded-xl border border-[var(--accent)]/30 bg-[var(--section-highlight)] p-5" aria-labelledby="maakroute-heading">
           <p className="text-sm font-semibold text-[var(--accent)]">Van inspiratie naar maken</p>
           <h2 id="maakroute-heading" className="mt-1 text-2xl font-semibold text-[var(--foreground)]">
-            {articleIsFavorite ? "Klaar om te beginnen?" : "Leuk gevonden? Bewaar het."}
+            Leuk gevonden? Bewaar het.
           </h2>
           <p className="mt-2 max-w-2xl text-base leading-relaxed text-[var(--muted)]">
-            {articleIsFavorite
-              ? "Maak er een project van. Je krijgt een stappenlijst om af te vinken, ziet welke materialen je nodig hebt, en kunt notities bijhouden."
-              : "Zet dit artikel bij je bewaarde ideeën. Later start je er een project van: stappen afvinken, materialen bijhouden en notities toevoegen."}
+            Zet dit artikel bij je bewaarde ideeën. Later start je er een project van: stappen afvinken, materialen bijhouden en notities toevoegen.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            {articleIsFavorite ? (
-              <StartSavedProjectButton entityType="article" entityId={article.id} />
-            ) : (
-              <FavoriteToggleButton
-                entityType="article"
-                entityId={article.id}
-                isFavorited={false}
-                nextPath={`/artikel/${article.slug}`}
-                saveLabel="Bewaar dit artikel"
-                className="inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)] active:translate-y-px"
-              />
-            )}
+            <FavoriteToggleButton
+              entityType="article"
+              entityId={article.id}
+              isFavorited={false}
+              nextPath={`/artikel/${article.slug}`}
+              saveLabel="Bewaar dit artikel"
+              className="inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)] active:translate-y-px"
+            />
             <Link href="/favorites" className="text-sm font-semibold text-[var(--accent)] underline underline-offset-4">
               Naar mijn bewaarde ideeën
             </Link>

@@ -20,6 +20,24 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
   return null;
 }
 
+/**
+ * Slugs of every published article. Used by `generateStaticParams` so the
+ * article route is prerendered instead of being marked dynamic.
+ */
+export async function listPublishedArticleSlugs(): Promise<string[]> {
+  const supabase = createPlatformClient();
+  const { data, error } = await supabase
+    .from("articles")
+    .select("slug")
+    .eq("is_published", true)
+    .not("slug", "is", null);
+
+  if (error || !data) return [];
+  return (data as { slug: string | null }[])
+    .map((row) => row.slug)
+    .filter((slug): slug is string => Boolean(slug));
+}
+
 function decodeURIComponentSafe(value: string): string {
   try {
     return decodeURIComponent(value);
