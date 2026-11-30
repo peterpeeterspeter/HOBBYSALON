@@ -136,6 +136,14 @@ export default function VerkopersovereenkomstPage() {
               >
                 Makersmarktvoorwaarden
               </Link>
+              . Wil je eerst weten hoe verkopen via Hobbysalon in de praktijk
+              werkt? Bekijk de{" "}
+              <Link
+                href="/terms/verkopershandleiding"
+                className="font-semibold text-[var(--accent)] underline underline-offset-4"
+              >
+                Verkopershandleiding
+              </Link>
               .
             </p>
             <p className="mt-2 text-muted-foreground">

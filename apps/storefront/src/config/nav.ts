@@ -80,6 +80,7 @@ export const FOOTER_SECTIONS = {
     { href: "/privacy", label: "Privacy" },
     { href: "/terms", label: "Algemene voorwaarden" },
     { href: "/terms/verkopers", label: "Verkopersovereenkomst" },
+    { href: "/terms/verkopershandleiding", label: "Verkopershandleiding" },
     { href: "/terms/makersmarkt", label: "Makersmarktvoorwaarden" },
     { href: "/terms/workshopgevers", label: "Workshopgeversovereenkomst" },
   ],
