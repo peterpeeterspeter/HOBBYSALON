@@ -115,6 +115,16 @@ export default function TermsPage() {
               </Link>
               .
             </p>
+            <p className="mt-2 text-muted-foreground">
+              Geef je workshops of cursussen? Dan geldt de{" "}
+              <Link
+                href="/terms/workshopgevers"
+                className="font-semibold text-[var(--accent)] underline underline-offset-4"
+              >
+                Workshopgeversovereenkomst
+              </Link>
+              .
+            </p>
           </section>
 
           <section>

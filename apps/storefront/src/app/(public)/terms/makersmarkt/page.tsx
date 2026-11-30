@@ -133,6 +133,15 @@ export default function MakersmarktvoorwaardenPage() {
                 </Link>{" "}
                 — voor bezoekers, kopers en gebruikers van hobbysalon.be.
               </li>
+              <li>
+                <Link
+                  href="/terms/workshopgevers"
+                  className="font-semibold text-[var(--accent)] underline underline-offset-4"
+                >
+                  Workshopgeversovereenkomst
+                </Link>{" "}
+                — voor het aanbieden van workshops en cursussen.
+              </li>
             </ul>
           </section>
 

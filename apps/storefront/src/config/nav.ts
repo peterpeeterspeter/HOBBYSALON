@@ -81,6 +81,7 @@ export const FOOTER_SECTIONS = {
     { href: "/terms", label: "Algemene voorwaarden" },
     { href: "/terms/verkopers", label: "Verkopersovereenkomst" },
     { href: "/terms/makersmarkt", label: "Makersmarktvoorwaarden" },
+    { href: "/terms/workshopgevers", label: "Workshopgeversovereenkomst" },
   ],
   zakelijk: [
     { href: "/partners", label: "Zakelijk samenwerken" },
