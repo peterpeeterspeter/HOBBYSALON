@@ -220,6 +220,16 @@ export async function prepareCommerceRefundDispatch(value: CommerceRefundDispatc
   try {
     const link = await clearBound(expected.scope_id, own ? 'refund' : undefined)
     if (link.currency_code !== expected.currency_code) return fail()
+    // A marketplace (split) payment may only be refunded by the settlement
+    // engine, which holds an intent. The cart lock alone is not authority:
+    // a native refund here would move money with no refund_settlement record.
+    if (!own) {
+      const split = rows(await commerceFinancialLockQuery(
+        `SELECT id FROM split_order_payment WHERE payment_collection_id=? AND deleted_at IS NULL`,
+        [expected.scope_id], link.cart_id))
+      current()
+      if (split.length) return fail()
+    }
     await nativeRefund(expected, link.cart_id)
     current()
     const operation = own?.plan.operation_id ?? expected.refund_id
