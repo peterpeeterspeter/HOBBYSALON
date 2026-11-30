@@ -44,13 +44,12 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     };
   }
 
-  const sitemaps =
-    seo.marketCode === "NL"
-      ? [absoluteUrl("/sitemap.xml", origin)]
-      : [
-          absoluteUrl("/sitemap.xml", origin),
-          absoluteUrl("/sitemap-news.xml", origin),
-        ];
+  // One sitemap. There used to be a /sitemap-news.xml next to it, but a news
+  // sitemap only earns its keep when the site is in Google News and publishes
+  // daily; here it was valid XML with zero URLs, because no article carries
+  // article_type "news". Inspiration articles are covered by /sitemap.xml and
+  // its lastmod.
+  const sitemaps = [absoluteUrl("/sitemap.xml", origin)];
 
   return {
     rules: {
@@ -79,8 +78,9 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
  *  - /llms.txt, /llms-full.txt and /pricing.md returned 404 on both hosts.
  *  - Article pages returned `private, no-store` with x-vercel-cache: MISS on
  *    every request, so each crawler fetch reached the origin.
- *  - robots.txt declares /sitemap-news.xml, which is valid XML with zero
- *    <url> entries because no published article has article_type "news".
+ *  - robots.txt used to declare /sitemap-news.xml, valid XML with zero <url>
+ *    entries because no published article has article_type "news". Removed;
+ *    the route still exists but nothing points at it.
  *  - The sitemap lists /jewelry, which returns 404; the live page is
  *    /jewelry-making.
  */
