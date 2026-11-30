@@ -390,12 +390,14 @@ export const splitAndCompleteCartWorkflow = createWorkflow(
         // required" and leaving the payment only authorized. Retry with delay so
         // the lock is free, matching the payment-webhook emit contract. Without
         // options the event bus does not retry ("Retrying is not configured").
+        // `delay` applies to the first attempt only; without `backoff` BullMQ
+        // runs later attempts at once, so all of them can hit the same lock.
         emitEventStep({
           eventName: OrderSetWorkflowEvents.PLACED,
           data: {
             id: orderSet.id,
           },
-          options: { delay: 5000, attempts: 3 },
+          options: { delay: 5000, attempts: 5, backoff: { type: "exponential", delay: 5000 } },
         }).config({ name: "order-set-event" })
       );
 
