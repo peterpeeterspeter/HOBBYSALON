@@ -29,8 +29,8 @@ function formatDateTime(value: Date | string): string {
 
 /**
  * Online herroepingsfunctie — the consumer-facing withdrawal declaration the
- * Kopersvoorwaarden §4 requires. Once submitted, the moment of declaration is
- * shown with date and time so the buyer keeps durable proof.
+ * Algemene voorwaarden Hobbysalon (art. 7) require. Once submitted, the moment
+ * of declaration is shown with date and time so the buyer keeps durable proof.
  */
 export function OrderWithdrawalPanel({
   orderSetId,

@@ -12,7 +12,8 @@ import {
 
 /**
  * Online withdrawal (herroeping) — consumer-facing declaration for distance
- * purchases, required by the Kopersvoorwaarden §4 and EU/BE consumer law.
+ * purchases, required by the Algemene voorwaarden Hobbysalon (art. 7,
+ * herroepingsrecht) and EU/BE consumer law.
  *
  * The declaration is stored as an order return request so it reuses the tested
  * requests module and surfaces in the vendor panel for the seller to review.
