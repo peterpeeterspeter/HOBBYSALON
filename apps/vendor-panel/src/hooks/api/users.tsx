@@ -70,6 +70,10 @@ export const useUpdateMe = (
         queryKey: usersQueryKeys.me(),
       })
 
+      queryClient.invalidateQueries({
+        queryKey: ["onboarding"],
+      })
+
       options?.onSuccess?.(data, variables, context)
     },
     ...options,

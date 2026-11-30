@@ -106,6 +106,9 @@ export const useCreateStockLocation = (
       await queryClient.invalidateQueries({
         queryKey: stockLocationsQueryKeys.lists(),
       })
+      await queryClient.invalidateQueries({
+        queryKey: ["onboarding"],
+      })
 
       options?.onSuccess?.(data, variables, context)
     },

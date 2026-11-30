@@ -1,4 +1,5 @@
-import { useParams } from "react-router-dom"
+import { Link, useParams } from "react-router-dom"
+import { Button, Text } from "@medusajs/ui"
 import { RouteFocusModal } from "../../../components/modals"
 import { StocksAndPricesEdit } from "./components/stocks-and-prices-edit"
 import { useProduct } from "../../../hooks/api/products"
@@ -84,9 +85,29 @@ export const ProductEditStocksAndPrices = () => {
     throw error
   }
 
+  const hasLocations = (stock_locations?.length || 0) > 0
+
   return (
     <RouteFocusModal>
-      {ready && (
+      {ready && !hasLocations && (
+        <div className="flex size-full flex-col items-center justify-center gap-4 px-6 text-center">
+          <Text className="text-ui-fg-subtle max-w-md">
+            Je hebt nog geen voorraadlocatie. Maak eerst een locatie aan via
+            Verzending, daarna kan je hier voorraad toevoegen.
+          </Text>
+          <div className="flex items-center gap-2">
+            <RouteFocusModal.Close asChild>
+              <Button variant="secondary" size="small">
+                Annuleren
+              </Button>
+            </RouteFocusModal.Close>
+            <Button size="small" asChild>
+              <Link to="/settings/locations/create">Locatie aanmaken</Link>
+            </Button>
+          </div>
+        </div>
+      )}
+      {ready && hasLocations && (
         <StocksAndPricesEdit
           product={product}
           inventoryItems={inventoryItemsWithLevels}

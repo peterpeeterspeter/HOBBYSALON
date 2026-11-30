@@ -1,12 +1,22 @@
-import { WorkflowResponse, createWorkflow } from '@medusajs/workflows-sdk'
+import {
+  WorkflowResponse,
+  createWorkflow,
+  transform,
+} from '@medusajs/workflows-sdk'
 
 import { UpdateSellerDTO } from '@mercurjs/framework'
 
-import { updateSellerStep } from '../steps'
+import { recalculateOnboardingStep, updateSellerStep } from '../steps'
 
 export const updateSellerWorkflow = createWorkflow(
   'update-seller',
   function (input: UpdateSellerDTO) {
-    return new WorkflowResponse(updateSellerStep(input))
+    const seller = updateSellerStep(input)
+
+    const sellerId = transform({ input }, ({ input }) => input.id)
+
+    recalculateOnboardingStep(sellerId)
+
+    return new WorkflowResponse(seller)
   }
 )

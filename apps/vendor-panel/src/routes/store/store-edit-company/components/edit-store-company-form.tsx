@@ -6,13 +6,17 @@ import { StoreVendor } from "../../../../types/user"
 import { KeyboundForm } from "../../../../components/utilities/keybound-form"
 import { Form } from "../../../../components/common/form"
 import { Button, Input, toast } from "@medusajs/ui"
-import { useUpdateMe } from "../../../../hooks/api"
+import { useUpdateMe, useUpdateOnboarding } from "../../../../hooks/api"
+import { CountrySelect } from "../../../../components/inputs/country-select"
 
 const EditStoreSchema = z.object({
-  address_line: z.string().optional(),
-  postal_code: z.string().optional(),
-  city: z.string().optional(),
-  country_code: z.string().optional(),
+  address_line: z.string().min(1, "Adres is verplicht"),
+  postal_code: z.string().min(1, "Postcode is verplicht"),
+  city: z.string().min(1, "Gemeente is verplicht"),
+  country_code: z
+    .string()
+    .min(2, "Land is verplicht")
+    .max(2, "Gebruik de landcode (bijv. BE)"),
   tax_id: z.string().optional(),
 })
 
@@ -31,14 +35,21 @@ export const EditStoreCompanyForm = ({ seller }: { seller: StoreVendor }) => {
   })
 
   const { mutateAsync, isPending } = useUpdateMe()
+  const { mutateAsync: recalculateOnboarding } = useUpdateOnboarding()
 
   const handleSubmit = form.handleSubmit(async (values) => {
     await mutateAsync(
       {
         ...values,
+        tax_id: values.tax_id || undefined,
       },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
+          try {
+            await recalculateOnboarding()
+          } catch {
+            // Onboarding refresh is best-effort; company save already succeeded.
+          }
           toast.success("Winkel opgeslagen")
           handleSuccess()
         },
@@ -100,7 +111,7 @@ export const EditStoreCompanyForm = ({ seller }: { seller: StoreVendor }) => {
                 <Form.Item>
                   <Form.Label>Land</Form.Label>
                   <Form.Control>
-                    <Input {...field} />
+                    <CountrySelect {...field} />
                   </Form.Control>
                   <Form.ErrorMessage />
                 </Form.Item>
@@ -111,7 +122,7 @@ export const EditStoreCompanyForm = ({ seller }: { seller: StoreVendor }) => {
               control={form.control}
               render={({ field }) => (
                 <Form.Item>
-                  <Form.Label>Btw-nummer</Form.Label>
+                  <Form.Label optional>Btw-nummer</Form.Label>
                   <Form.Control>
                     <Input {...field} />
                   </Form.Control>
