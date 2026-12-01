@@ -50,6 +50,14 @@ export async function POST(
     }
   })
 
+  if (!resource?.seller_id) {
+    res.status(400).json({
+      type: 'invalid_data',
+      message: 'Order is not linked to a seller'
+    })
+    return
+  }
+
   const { result: order_return_request } =
     await createOrderReturnRequestWorkflow.run({
       container: req.scope,

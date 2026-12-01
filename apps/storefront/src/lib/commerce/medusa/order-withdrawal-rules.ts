@@ -82,5 +82,11 @@ export function friendlyWithdrawalError(
   if (status === 400 && /already exists/i.test(body)) {
     return "Voor deze bestelling is al een herroeping of retour geregistreerd.";
   }
+  if (status === 400 && /invalid reason/i.test(body)) {
+    return "Je herroeping kon niet worden verwerkt door een technische fout. Probeer het opnieuw of mail support.";
+  }
+  if (status === 400 && /not linked to a seller/i.test(body)) {
+    return "Deze bestelling kan online niet worden herroepen. Mail support met je ordernummer.";
+  }
   return null;
 }

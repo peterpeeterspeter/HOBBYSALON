@@ -121,6 +121,14 @@ describe("friendlyWithdrawalError", () => {
     assert.match(message ?? "", /al een herroeping of retour/);
   });
 
+  it("maps Invalid reason to a Dutch retry message", () => {
+    const message = friendlyWithdrawalError(
+      400,
+      '{"type":"invalid_data","message":"Invalid reason"}'
+    );
+    assert.match(message ?? "", /technische fout/);
+  });
+
   it("returns null for unrelated errors", () => {
     assert.equal(friendlyWithdrawalError(500, "boom"), null);
     assert.equal(friendlyWithdrawalError(400, "invalid payload"), null);
