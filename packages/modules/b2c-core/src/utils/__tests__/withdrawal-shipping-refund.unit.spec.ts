@@ -6,7 +6,8 @@ function order(payout?: { amount: number }): OrderRefundSnapshot {
   return {
     id: 'order_1', currency_code: 'eur',
     items: [{ id: 'item_a', quantity: 2, total: 20 }, { id: 'item_b', quantity: 1, total: 70 }],
-    shipping_methods: [{ id: 'sm_1', total: 10 }],
+    shipping_total: 10,
+    shipping_methods: [{ id: 'sm_1', amount: 10 }],
     split_order_payment: { id: 'sop_1', payment_collection_id: 'pay_col_1', currency_code: 'eur',
       captured_amount: 100, refunded_amount: 0 },
     payouts: payout ? [{ id: 'po_1', amount: payout.amount, currency_code: 'eur', data: {}, reversals: [] }] : [],
@@ -27,13 +28,31 @@ describe('withdrawalShippingRefund', () => {
   it('refunds no shipping when a line is missing', () => {
     expect(withdrawalShippingRefund(order(), [all[1]], 'eur')).toBe(0)
   })
-  it('sums several shipping methods in minor units', () => {
-    const o = { ...order(), shipping_methods: [{ id: 'a', total: 0.1 }, { id: 'b', total: 0.2 }] }
+  it('uses the order-level shipping total in minor units', () => {
+    const o = { ...order(), shipping_total: 0.3, shipping_methods: [{ id: 'a', amount: 0.1 }, { id: 'b', amount: 0.2 }] }
     expect(withdrawalShippingRefund(o, all, 'eur')).toBe(0.3)
   })
-  it('fails closed on a missing shipping total', () => {
-    const o = { ...order(), shipping_methods: [{ id: 'a' }] }
+  it('fails closed on a missing order shipping total', () => {
+    const o = { ...order(), shipping_total: undefined }
     expect(() => withdrawalShippingRefund(o, all, 'eur')).toThrow('Missing financial amount')
+  })
+  it('fails closed when the total is 0 but a shipping amount exists (live bug)', () => {
+    const o = { ...order(), shipping_total: 0, shipping_methods: [{ id: 'a', amount: 1, total: 0 }] }
+    expect(() => withdrawalShippingRefund(o, all, 'eur')).toThrow('Shipping total not loaded')
+  })
+  it('refunds 0 for a real free-shipping order', () => {
+    const o = { ...order(), shipping_total: 0, shipping_methods: [{ id: 'a', amount: 0 }] }
+    expect(withdrawalShippingRefund(o, all, 'eur')).toBe(0)
+  })
+  it('live order A: product 1 + shipping 1 refunds 2', () => {
+    const o: OrderRefundSnapshot = { id: 'order_1', currency_code: 'eur',
+      items: [{ id: 'item_a', quantity: 1, total: 1 }], shipping_total: 1, shipping_methods: [{ id: 'sm', amount: 1 }],
+      split_order_payment: { id: 'sop_1', payment_collection_id: 'pay_col_1', currency_code: 'eur', captured_amount: 2, refunded_amount: 0 },
+      payouts: [{ id: 'po_1', amount: 1.59, currency_code: 'eur', data: {}, reversals: [] }] }
+    const result = allocateOrderRefund(o, { kind: 'return', order_id: 'order_1', operation_id: 'req_1',
+      return_lines: [{ line_item_id: 'item_a', quantity: 1 }] }, input, [{ item_line_id: 'item_a', value: 0.1 }])
+    // Without the payment-fee key on payout.data the fee share is 0, so the full transfer comes back.
+    expect(result).toMatchObject({ customerRefund: 2, sellerReversal: 1.59 })
   })
 })
 

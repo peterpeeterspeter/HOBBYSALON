@@ -42,7 +42,7 @@ const planFields = [
   ...orderRefundScopeFields, 'total', 'items.quantity', 'items.detail.quantity', 'items.unit_price', 'items.subtotal', 'items.total',
   'split_order_payment.*', 'payouts.*', 'payouts.reversals.*',
   // Full-return withdrawal refunds the delivery cost (see withdrawalShippingRefund).
-  'shipping_methods.id', 'shipping_methods.total',
+  'shipping_total', 'shipping_methods.id', 'shipping_methods.amount', 'shipping_methods.raw_amount',
 ]
 function successful(value: any): void {
   if (!value || typeof value !== 'object' || value.err || value.error ||
