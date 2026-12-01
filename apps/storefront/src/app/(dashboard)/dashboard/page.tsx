@@ -110,14 +110,15 @@ export default async function DashboardTodayPage({ searchParams }: Props) {
   if (caps.isHobbyistOnly) {
     notice = (
       <DashboardNotice
-        title="Wil je zelf iets aanbieden?"
+        title="Op zoek naar je aankopen?"
         action={
           <Button asChild size="lg">
-            <Link href="/dashboard/instellingen#aanbieden">Aanbieder worden</Link>
+            <Link href="/account/orders">Mijn bestellingen</Link>
           </Button>
         }
       >
-        Als maker, workshopgever, organisator of winkel. Je kiest zelf wat bij je past.
+        Dit dashboard is voor wat je aanbiedt. Je bestelde materialen en tickets
+        vind je bij Mijn bestellingen.
       </DashboardNotice>
     );
   } else if (!creator && caps.canViewCreatorPage) {

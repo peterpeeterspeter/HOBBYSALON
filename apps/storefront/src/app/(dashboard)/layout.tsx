@@ -19,6 +19,7 @@ import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { AccountSideSwitch } from "@/components/dashboard/AccountSideSwitch";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
+import { ACCOUNT_NAV } from "@/config/nav";
 
 export default async function DashboardLayout({
   children,
@@ -79,10 +80,13 @@ export default async function DashboardLayout({
               </Link>
               <AccountSideSwitch active="aanbod" />
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <p className="hidden max-w-[16rem] truncate text-base text-[var(--muted)] md:block">
                 {user.email ?? "Ingelogd"}
               </p>
+              <Button asChild variant="secondary">
+                <Link href={ACCOUNT_NAV.orders.href}>{ACCOUNT_NAV.orders.label}</Link>
+              </Button>
               <form action={logoutAction}>
                 <Button type="submit" variant="secondary">
                   Uitloggen

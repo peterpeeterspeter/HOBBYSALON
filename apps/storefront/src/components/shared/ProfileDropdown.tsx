@@ -84,6 +84,13 @@ export function ProfileDropdown({
           >
             {ACCOUNT_NAV.profile.label}
           </Link>
+          <Link
+            href={ACCOUNT_NAV.orders.href}
+            className={itemClass}
+            onClick={close}
+          >
+            {ACCOUNT_NAV.orders.label}
+          </Link>
           {aanbodNav ? (
             <Link href={aanbodNav.href} className={itemClass} onClick={close}>
               {aanbodNav.label}
