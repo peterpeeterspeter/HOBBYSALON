@@ -15,7 +15,9 @@ export type OrderRefundSnapshot = {
   status?: string
   currency_code: string
   items?: { id: string; quantity: Amount; total?: Amount }[]
-  shipping_methods?: { id: string; total?: Amount }[]
+  /** Order-level shipping total: Medusa computes it from amounts, taxes and adjustments. */
+  shipping_total?: Amount
+  shipping_methods?: { id: string; amount?: Amount; total?: Amount }[]
   fulfillments?: { canceled_at?: unknown }[]
   payment_collections?: { id: string; captured_amount?: Amount }[]
   split_order_payment?: {
@@ -107,7 +109,6 @@ function nonnegativeRefundDecimal(value: Amount | null | undefined): string {
   return amount.toString()
 }
 
-/** Called only inside the settlement engine's plan callback, after requerying. */
 /**
  * Shipping share of a return refund. A B2C return of every line at its full
  * ordered quantity is a full withdrawal: the delivery cost must be refunded
@@ -115,7 +116,7 @@ function nonnegativeRefundDecimal(value: Amount | null | undefined): string {
  * it through the normal seller reversal, as the shipping was paid to them.
  */
 export function withdrawalShippingRefund(
-  order: Pick<OrderRefundSnapshot, 'items' | 'shipping_methods'>,
+  order: Pick<OrderRefundSnapshot, 'items' | 'shipping_methods' | 'shipping_total'>,
   returnLines: readonly ReturnRefundLine[], currencyCode: string,
 ): number {
   const items = order.items ?? []
@@ -125,12 +126,19 @@ export function withdrawalShippingRefund(
     return !!line && MathBN.eq(line.quantity, nonnegativeRefundDecimal(item.quantity))
   })
   if (!full) return 0
+  const methods = order.shipping_methods ?? []
+  if (!methods.length) return 0
   const money = refundMoney(currencyCode)
-  const minor = (order.shipping_methods ?? []).reduce(
-    (sum, method) => sum + money.toMinor(nonnegativeRefundAmount(method.total)), 0n)
-  return money.fromMinor(minor)
+  // Nested shipping_methods.total is not reliably computed by the query graph
+  // (it came back as 0 on a live order). Use the order-level shipping_total,
+  // and fail closed if it contradicts the stored shipping amounts.
+  const total = money.toMinor(nonnegativeRefundAmount(order.shipping_total))
+  const listed = methods.reduce((sum, method) => sum + money.toMinor(nonnegativeRefundAmount(method.amount)), 0n)
+  if (total === 0n && listed > 0n) throw new Error('Shipping total not loaded; reconciliation required')
+  return money.fromMinor(total)
 }
 
+/** Called only inside the settlement engine's plan callback, after requerying. */
 export function allocateOrderRefund(
   order: OrderRefundSnapshot, request: OrderRefundRequest,
   input: SettlementInput, commissionLines: { item_line_id: string; value: Amount }[]
