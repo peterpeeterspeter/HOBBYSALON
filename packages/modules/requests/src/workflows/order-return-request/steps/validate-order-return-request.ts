@@ -51,20 +51,31 @@ export const validateOrderReturnRequestStep = createStep(
       }
     }
 
+    // reason_id is optional (e.g. online withdrawal declarations). Only validate
+    // IDs that were actually provided — querying [undefined] used to always fail
+    // with "Invalid reason".
     const reason_ids = [
-      ...new Set(input.line_items.map((item) => item.reason_id)),
+      ...new Set(
+        input.line_items
+          .map((item) => item.reason_id)
+          .filter(
+            (id): id is string => typeof id === "string" && id.trim().length > 0
+          )
+      ),
     ];
 
-    const { data: reasons } = await query.graph({
-      entity: "return_reason",
-      fields: ["id"],
-      filters: {
-        id: reason_ids,
-      },
-    });
+    if (reason_ids.length > 0) {
+      const { data: reasons } = await query.graph({
+        entity: "return_reason",
+        fields: ["id"],
+        filters: {
+          id: reason_ids,
+        },
+      });
 
-    if (reasons.length !== reason_ids.length) {
-      throw new MedusaError(MedusaError.Types.INVALID_DATA, "Invalid reason");
+      if (reasons.length !== reason_ids.length) {
+        throw new MedusaError(MedusaError.Types.INVALID_DATA, "Invalid reason");
+      }
     }
 
     return new StepResponse(true);

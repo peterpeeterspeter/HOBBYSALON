@@ -102,11 +102,12 @@ export async function submitOrderWithdrawal(input: {
     return { ok: false, error: "Log opnieuw in om je herroeping te registreren." };
   }
 
+  // Reason is legally optional; keep a short note only when the buyer typed one.
   const note = input.customerNote.trim();
-  if (note.length < WITHDRAWAL_NOTE_MIN_LENGTH) {
+  if (note.length > 0 && note.length < WITHDRAWAL_NOTE_MIN_LENGTH) {
     return {
       ok: false,
-      error: `Beschrijf kort waarom je herroept (minstens ${WITHDRAWAL_NOTE_MIN_LENGTH} tekens).`,
+      error: `Als je een toelichting geeft, gebruik minstens ${WITHDRAWAL_NOTE_MIN_LENGTH} tekens — of laat het veld leeg.`,
     };
   }
 
@@ -152,8 +153,7 @@ export async function submitOrderWithdrawal(input: {
   const declarationNote = [
     "Online herroeping geregistreerd via hobbysalon.be.",
     `Tijdstip: ${declaredAt}`,
-    "",
-    note,
+    ...(note ? ["", note] : []),
   ].join("\n");
 
   const response = await fetch(`${getBackendUrl()}/admin/return-request`, {
