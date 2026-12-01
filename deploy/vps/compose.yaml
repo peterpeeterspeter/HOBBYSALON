@@ -1,8 +1,16 @@
+# Cap container logs: without this, json-file logs grow until the disk is full.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
+
 name: hobbysalon
 
 services:
   postgres:
     image: postgres:17-alpine
+    logging: *default-logging
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -20,6 +28,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    logging: *default-logging
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
     volumes:
@@ -34,6 +43,7 @@ services:
 
   backend:
     image: hobbysalon-backend:${EXPECTED_COMMIT:?Set the full approved commit}
+    logging: *default-logging
     build:
       context: ../..
       dockerfile: apps/backend/Dockerfile
