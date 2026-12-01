@@ -106,17 +106,26 @@ function summarize(set: AdminOrderSet): BuyerOrderSummary {
   };
 }
 
-async function fetchAdminOrderSets(): Promise<AdminOrderSet[]> {
+async function fetchAdminOrderSets(email?: string): Promise<AdminOrderSet[]> {
   const token = getAdminToken();
   if (!token) return [];
 
-  const response = await fetch(`${getBackendUrl()}/admin/order-sets?limit=50`, {
-    headers: {
-      Authorization: adminAuthorization(token),
-      "Content-Type": "application/json",
-    },
-    cache: "no-store",
-  });
+  const params = new URLSearchParams({ limit: "50" });
+  // Prefer email search so buyers are not limited to the global newest 50 sets.
+  if (email) {
+    params.set("q", email);
+  }
+
+  const response = await fetch(
+    `${getBackendUrl()}/admin/order-sets?${params.toString()}`,
+    {
+      headers: {
+        Authorization: adminAuthorization(token),
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    }
+  );
 
   if (!response.ok) return [];
   const payload = (await response.json()) as { order_sets?: AdminOrderSet[] };
@@ -149,7 +158,7 @@ export async function listBuyerOrdersForAuthUser(): Promise<BuyerOrderSummary[]>
   const email = user?.email?.trim().toLowerCase();
   if (!email) return [];
 
-  const sets = await fetchAdminOrderSets();
+  const sets = await fetchAdminOrderSets(email);
   return sets
     .filter((set) => orderSetEmail(set) === email)
     .map(summarize)

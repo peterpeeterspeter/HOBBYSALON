@@ -7,6 +7,8 @@
 /** Logged-in account zone: hobby profile vs aanbod. */
 export const ACCOUNT_NAV = {
   profile: { href: "/profile", label: "Mijn Hobbysalon" },
+  /** Buyer purchases (materials, kits, tickets). */
+  orders: { href: "/account/orders", label: "Mijn bestellingen" },
   /** Offer users only — use via helpers that check offer intent/creator. */
   aanbod: { href: "/dashboard", label: "Mijn aanbod" },
   /** Setup entry when offer intent exists but no creator profile yet. */

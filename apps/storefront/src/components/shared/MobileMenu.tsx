@@ -161,6 +161,9 @@ export function MobileMenu({
                   <Link href={ACCOUNT_NAV.profile.href} className={mobileLinkClass} onClick={closeMenu}>
                     {ACCOUNT_NAV.profile.label}
                   </Link>
+                  <Link href={ACCOUNT_NAV.orders.href} className={mobileLinkClass} onClick={closeMenu}>
+                    {ACCOUNT_NAV.orders.label}
+                  </Link>
                   {aanbodNav ? (
                     <Link href={aanbodNav.href} className={mobileLinkClass} onClick={closeMenu}>
                       {aanbodNav.label}

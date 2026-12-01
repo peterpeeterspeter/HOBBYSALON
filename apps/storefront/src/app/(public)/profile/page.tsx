@@ -14,12 +14,12 @@ import {
 import { PageLayout } from "@/components/layout/page-layout";
 import { GridLayout } from "@/components/layout/grid-layout";
 import { Button } from "@/components/ui/button";
-import { resolveAanbodNav } from "@/config/nav";
+import { ACCOUNT_NAV, resolveAanbodNav } from "@/config/nav";
 import type { EntityType } from "@/types/platform";
 import { listFavoriteFeed } from "@/lib/profile/favorite-feed";
 import { SavedFeedCard } from "@/components/profile/SavedFeedCard";
 import { ProfileZone } from "@/components/profile/ProfileZone";
-import { Award, MapPin, Settings, Sparkles, Store } from "lucide-react";
+import { Award, MapPin, Package, Settings, Sparkles, Store } from "lucide-react";
 import { EventCard } from "@/components/cards";
 import { listEvents } from "@/lib/platform/queries/events";
 import { createPlatformClient } from "@/lib/platform/client";
@@ -164,11 +164,18 @@ export default async function ProfilePage({ searchParams }: Props) {
     hasOfferIntent: caps.hasOfferIntent,
     hasMerchantAccess: caps.canViewVendorPortalNav,
   });
-  const zoneLinks = [
+  const zoneLinks: Array<{ id: string; label: string; href?: string }> = [
     { id: "verder", label: "Verder met maken" },
+    {
+      id: "bestellingen",
+      label: "Mijn bestellingen",
+      href: ACCOUNT_NAV.orders.href,
+    },
     { id: "in-de-buurt", label: "Dichtbij en in huis" },
     { id: "paspoort", label: "Hobbypaspoort" },
-    ...(showMakerSection || aanbodNav || (!creator && !caps.hasOfferIntent) ? [{ id: "aanbod", label: "Mijn aanbod" }] : []),
+    ...(showMakerSection || aanbodNav || (!creator && !caps.hasOfferIntent)
+      ? [{ id: "aanbod", label: "Mijn aanbod" }]
+      : []),
     { id: "instellingen", label: "Instellingen" },
   ];
   const confirmationSecret = process.env.NEWSLETTER_CONFIRMATION_SECRET?.trim();
@@ -246,12 +253,17 @@ export default async function ProfilePage({ searchParams }: Props) {
           : "Welkom terug op je creatieve plek."
       }
       headerActions={
-        <Button asChild variant="secondary" size="sm">
-          <Link href={aanbodNav.href}>
-            {aanbodNav.label}
-            {newInquiryCount > 0 ? ` (${newInquiryCount})` : ""}
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="secondary" size="sm">
+            <Link href={ACCOUNT_NAV.orders.href}>{ACCOUNT_NAV.orders.label}</Link>
+          </Button>
+          <Button asChild variant="secondary" size="sm">
+            <Link href={aanbodNav.href}>
+              {aanbodNav.label}
+              {newInquiryCount > 0 ? ` (${newInquiryCount})` : ""}
+            </Link>
+          </Button>
+        </div>
       }
     >
       {newInquiryCount > 0 ? (
@@ -284,7 +296,7 @@ export default async function ProfilePage({ searchParams }: Props) {
           {zoneLinks.map((zone) => (
             <li key={zone.id}>
               <a
-                href={`#${zone.id}`}
+                href={zone.href ?? `#${zone.id}`}
                 className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] bg-[var(--card)] px-4 text-base font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 {zone.label}
@@ -293,6 +305,23 @@ export default async function ProfilePage({ searchParams }: Props) {
           ))}
         </ul>
       </nav>
+
+      <ProfileZone
+        id="bestellingen"
+        icon={Package}
+        title="Mijn bestellingen"
+        description="Materialen, kits en tickets die je bij Hobbysalon hebt gekocht."
+        tone="highlight"
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <Button asChild size="lg">
+            <Link href={ACCOUNT_NAV.orders.href}>Bekijk je bestellingen</Link>
+          </Button>
+          <p className="max-w-[40ch] text-base text-[var(--muted)]">
+            Open je aankopen, volg de status en vraag hulp als iets niet klopt.
+          </p>
+        </div>
+      </ProfileZone>
 
       <ProfileZone
         id="verder"
