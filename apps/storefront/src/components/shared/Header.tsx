@@ -2,59 +2,21 @@ import Link from "next/link";
 import Image from "next/image";
 import { ShoppingCart, Heart, ChevronDown, Search } from "lucide-react";
 import { NavLink } from "@/components/shared/NavLink";
-import { MobileMenu } from "@/components/shared/MobileMenu";
-import { ProfileDropdown } from "@/components/shared/ProfileDropdown";
-import { buttonVariants } from "@/components/ui/button";
-import { getAuthUser } from "@/lib/auth/session";
-import { resolveHeaderDisplayName } from "@/lib/auth/header-display-name";
-import { logoutAction } from "@/app/actions/auth";
-import { STATIC_LINKS, resolveAanbodNav } from "@/config/nav";
-import type { User } from "@supabase/supabase-js";
-import { getCreatorByUserId } from "@/lib/platform/queries/creators";
-import { getUserRegistrationContext } from "@/lib/platform/queries/user-registration";
-import { resolveDashboardCapabilities } from "@/lib/auth/dashboard-access";
+import { HeaderAccount } from "@/components/shared/HeaderAccount";
 import { isNlMarketEnabled } from "@/lib/markets/config";
 import { getRequestMarket } from "@/lib/markets/request";
 import { MarketCountrySwitch } from "@/components/shared/MarketCountrySwitch";
+import { logoutAction } from "@/app/actions/auth";
+import { STATIC_LINKS } from "@/config/nav";
 
-function displayNameFromUser(user: User): string | null {
-  const meta = user.user_metadata ?? {};
-  return resolveHeaderDisplayName({
-    fullName:
-      typeof meta.full_name === "string"
-        ? meta.full_name
-        : typeof meta.fullName === "string"
-          ? meta.fullName
-          : null,
-    name: typeof meta.name === "string" ? meta.name : null,
-    email: user.email ?? null,
-  });
-}
-
+/**
+ * The header is deliberately free of per-user server data. Reading the session
+ * here made every page dynamic, including the 1,800+ article pages that search
+ * and answer engines fetch. Signed-in chrome hydrates from /api/session/header.
+ */
 export async function Header() {
-  const user = await getAuthUser();
-  const hasSession = Boolean(user);
-  const displayName = user ? displayNameFromUser(user) : null;
   const showMarketSwitch = isNlMarketEnabled();
   const marketResolution = showMarketSwitch ? await getRequestMarket() : null;
-
-  let aanbodNav: { href: string; label: string } | null = null;
-  if (user) {
-    const [creator, registrationContext] = await Promise.all([
-      getCreatorByUserId(user.id),
-      getUserRegistrationContext(user.id),
-    ]);
-    const caps = resolveDashboardCapabilities({
-      registrationContext,
-      creatorTypes: creator?.creator_types,
-      hasCreatorProfile: Boolean(creator),
-    });
-    aanbodNav = resolveAanbodNav({
-      hasCreatorProfile: Boolean(creator),
-      hasOfferIntent: caps.hasOfferIntent,
-      hasMerchantAccess: caps.canViewVendorPortalNav,
-    });
-  }
 
   const navLinkClass =
     "inline-flex min-h-11 items-center gap-1 rounded-md px-3 py-2 text-[15px] font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--background)] hover:text-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]";
@@ -135,33 +97,8 @@ export async function Header() {
           >
             <Heart size={20} aria-hidden />
           </Link>
-          {hasSession ? (
-            <ProfileDropdown
-              displayName={displayName}
-              logoutAction={logoutAction}
-              aanbodNav={aanbodNav}
-            />
-          ) : (
-            <div className="hidden items-center gap-2 lg:flex">
-              <Link
-                href="/login"
-                className={buttonVariants({ variant: "secondary", size: "md" })}
-              >
-                Aanmelden
-              </Link>
-              <Link
-                href="/register"
-                className={buttonVariants({ variant: "primary", size: "md" })}
-              >
-                Registreren
-              </Link>
-            </div>
-          )}
-          <MobileMenu
-            mainLinks={[...STATIC_LINKS.main]}
-            inspiratieLinks={[...STATIC_LINKS.inspiratie]}
-            user={hasSession}
-            aanbodNav={aanbodNav}
+          <HeaderAccount
+            logoutAction={logoutAction}
             mobileLinkClass={mobileLinkClass}
             iconBtnClass={iconBtnClass}
           />

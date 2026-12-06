@@ -4,7 +4,8 @@ import type { EntityType } from "@/types/platform";
 type FavoriteToggleButtonProps = {
   entityType: EntityType;
   entityId: string;
-  isFavorited: boolean;
+  /** Optional: the server cannot know this for a cached page. */
+  isFavorited?: boolean;
   nextPath: string;
   /** Override default button labels when the surrounding copy needs a clearer CTA. */
   saveLabel?: string;
@@ -15,7 +16,7 @@ type FavoriteToggleButtonProps = {
 export function FavoriteToggleButton({
   entityType,
   entityId,
-  isFavorited,
+  isFavorited = false,
   nextPath,
   saveLabel = "Bewaar voor later",
   removeLabel = "Niet meer bewaren",
