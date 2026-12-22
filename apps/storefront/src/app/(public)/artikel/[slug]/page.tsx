@@ -18,7 +18,7 @@ import { GridLayout } from "@/components/layout/grid-layout";
 import { getAuthUser } from "@/lib/auth/session";
 import { isPrintableArticleType } from "@/lib/content/printable-article";
 import { isFavorite } from "@/lib/platform/queries/favorites";
-import { absoluteUrl, buildPageMetadata } from "@/lib/seo";
+import { absoluteUrl, buildPageMetadata, SITE_SUFFIX_RE, stripSiteSuffix } from "@/lib/seo";
 import {
   buildBreadcrumbSchema,
   buildFaqSchema,
@@ -58,8 +58,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Metadata only needs the article row; avoid the full related/materials pipeline.
   const article = await getArticleBySlug(slug);
   if (!article) return { title: "Niet gevonden" };
+  const title = article.seo_title ?? article.title;
   return buildPageMetadata({
-    title: article.seo_title ?? `${article.title} | Hobbysalon`,
+    // `title` must stay un-suffixed: the root layout's "%s | Hobbysalon" template
+    // appends the brand. A seo_title that already carries it ("… | Hobbysalon")
+    // opts out with `absolute` so the brand never doubles.
+    ...(SITE_SUFFIX_RE.test(title)
+      ? { title: stripSiteSuffix(title), absoluteTitle: true }
+      : { title }),
     description: article.seo_description ?? article.excerpt ?? undefined,
     path: `/artikel/${article.slug}`,
     image: article.featured_image_url,

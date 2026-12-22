@@ -159,7 +159,7 @@ async function load(options = {}) {
     "@/lib/auth/session": { getAuthUser: async () => null },
     "@/lib/content/printable-article": { isPrintableArticleType: () => false },
     "@/lib/platform/queries/favorites": { isFavorite: () => forbid("favorite write/read") },
-    "@/lib/seo": { absoluteUrl: value => `https://www.hobbysalon.be${value}`, buildPageMetadata: value => value },
+    "@/lib/seo": { absoluteUrl: value => `https://www.hobbysalon.be${value}`, buildPageMetadata: value => value, SITE_SUFFIX_RE: /\s*\|\s*Hobbysalon\s*$/i, stripSiteSuffix: title => title.replace(/\s*\|\s*Hobbysalon\s*$/i, "").trim() },
     "@/lib/schema": { buildBreadcrumbSchema: () => ({}), buildFaqSchema: () => null, buildHowToSchema: () => null },
   };
   const context = vm.createContext({ URL, console: { log: () => forbid("log"), warn: () => forbid("log"), error: () => forbid("log") }, fetch: () => forbid("network") });

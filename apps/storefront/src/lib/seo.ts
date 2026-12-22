@@ -7,6 +7,24 @@ export const DEFAULT_OG_IMAGE_ALT = "Hobbysalon logo";
 export const DEFAULT_OG_IMAGE_WIDTH = 603;
 export const DEFAULT_OG_IMAGE_HEIGHT = 403;
 
+/**
+ * Trailing brand suffix as stored in authored titles, e.g. "… | Hobbysalon".
+ * The root layout's "%s | Hobbysalon" template already appends the brand, so a
+ * title that carries its own suffix must not also inherit the template (that is
+ * the doubled "… | Hobbysalon | Hobbysalon" SERP title). Callers use this to
+ * detect the case; see `stripSiteSuffix`.
+ */
+export const SITE_SUFFIX_RE = /\s*\|\s*Hobbysalon\s*$/i;
+
+/** Remove every trailing brand suffix so the layout template can add exactly one. */
+export function stripSiteSuffix(title: string): string {
+  let out = title.trim();
+  // Loop: authored titles can already carry the brand twice
+  // ("… | Hobbysalon | Hobbysalon"); the template appends one more.
+  while (SITE_SUFFIX_RE.test(out)) out = out.replace(SITE_SUFFIX_RE, "").trim();
+  return out;
+}
+
 /** Belgian public origin. Prefer MarketSeoDecision.canonicalOrigin for market pages. */
 export function getSiteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL ?? FALLBACK_SITE_URL;
