@@ -1,49 +1,59 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SITE_SUFFIX_RE, buildPageMetadata, stripSiteSuffix } from "./seo";
+import { formatArticleDisplayTitle } from "./content/article-display";
+import { buildPageMetadata } from "./seo";
 
 /**
  * The root layout applies `template: "%s | Hobbysalon"` to every page title.
- * A title that already ends in the brand therefore rendered as
- * "… | Hobbysalon | Hobbysalon" in the SERP — the bug this pins down.
+ * A title that already ends in the brand rendered as
+ * "… | Hobbysalon | Hobbysalon" in the SERP.
+ *
+ * The first fix for that shipped a worse bug (PR #129, caught on the live site):
+ * the article route stripped the stored suffix AND set absoluteTitle. Stripping
+ * already removes the duplicate, so opting out of the template as well left the
+ * title with no brand at all —
+ *   <title>Muis Fiep haken: gratis Nederlands patroon</title>
+ * Both directions are pinned here so neither can regress unnoticed.
  */
 
-test("stripSiteSuffix removes a trailing brand suffix", () => {
-  assert.equal(
-    stripSiteSuffix("Muis Fiep haken: gratis patroon | Hobbysalon"),
-    "Muis Fiep haken: gratis patroon",
+const layoutTemplate = (title: string) => `${title} | Hobbysalon`;
+
+/** What the article route passes to buildPageMetadata. */
+const routeTitle = (stored: string) => formatArticleDisplayTitle(stored);
+
+test("article titles resolve to exactly one brand suffix", () => {
+  const cases = [
+    "Muis Fiep haken: gratis Nederlands patroon | Hobbysalon",
+    "Muis Fiep haken: gratis Nederlands patroon",
+    "Bella de koe haken | Hobbysalon | Hobbysalon",
+    "Beginnen met boetseren - Hobbysalon",
+  ];
+
+  for (const stored of cases) {
+    const rendered = layoutTemplate(routeTitle(stored));
+    const brandCount = rendered.match(/Hobbysalon/g)?.length ?? 0;
+    assert.equal(
+      brandCount,
+      1,
+      `expected exactly one brand for "${stored}", got "${rendered}"`,
+    );
+    assert.ok(rendered.endsWith(" | Hobbysalon"), `missing trailing brand: "${rendered}"`);
+  }
+});
+
+test("absoluteTitle drops the brand — the route must never pass it", () => {
+  // The exact bug that shipped: strip + absoluteTitle = zero brand.
+  const meta = buildPageMetadata({
+    title: routeTitle("Muis Fiep haken | Hobbysalon"),
+    path: "/artikel/muis-fiep",
+    absoluteTitle: true,
+  });
+  const rendered = (meta.title as { absolute: string }).absolute;
+  assert.equal(rendered, "Muis Fiep haken");
+  assert.ok(
+    !rendered.includes("Hobbysalon"),
+    "absoluteTitle skipped the template, so the brand is gone — do not pass it",
   );
-});
-
-test("stripSiteSuffix is case-insensitive and tolerates loose spacing", () => {
-  assert.equal(stripSiteSuffix("Konijn haken  |  hobbysalon"), "Konijn haken");
-});
-
-test("stripSiteSuffix leaves a title without the suffix untouched", () => {
-  assert.equal(
-    stripSiteSuffix("Konijn haken: gratis patroon"),
-    "Konijn haken: gratis patroon",
-  );
-});
-
-test("stripSiteSuffix only strips the trailing occurrence", () => {
-  assert.equal(
-    stripSiteSuffix("Hobbysalon kiezen als startpunt | Hobbysalon"),
-    "Hobbysalon kiezen als startpunt",
-  );
-});
-
-test("stripSiteSuffix collapses an already doubled suffix", () => {
-  assert.equal(
-    stripSiteSuffix("Bella de koe haken | Hobbysalon | Hobbysalon"),
-    "Bella de koe haken",
-  );
-});
-
-test("SITE_SUFFIX_RE matches only a trailing suffix", () => {
-  assert.equal(SITE_SUFFIX_RE.test("Titel | Hobbysalon"), true);
-  assert.equal(SITE_SUFFIX_RE.test("Titel | Hobbysalon en meer"), false);
-  assert.equal(SITE_SUFFIX_RE.test("Titel"), false);
 });
 
 test("buildPageMetadata returns a plain title so the layout adds the brand once", () => {
@@ -51,7 +61,7 @@ test("buildPageMetadata returns a plain title so the layout adds the brand once"
   assert.equal(meta.title, "Konijn haken");
 });
 
-test("buildPageMetadata supports opting out of the template", () => {
+test("buildPageMetadata still supports absoluteTitle for pages that own their title", () => {
   const meta = buildPageMetadata({
     title: "Konijn haken",
     path: "/artikel/konijn",

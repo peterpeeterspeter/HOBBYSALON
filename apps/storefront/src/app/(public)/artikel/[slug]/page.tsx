@@ -18,7 +18,8 @@ import { GridLayout } from "@/components/layout/grid-layout";
 import { getAuthUser } from "@/lib/auth/session";
 import { isPrintableArticleType } from "@/lib/content/printable-article";
 import { isFavorite } from "@/lib/platform/queries/favorites";
-import { absoluteUrl, buildPageMetadata, SITE_SUFFIX_RE, stripSiteSuffix } from "@/lib/seo";
+import { absoluteUrl, buildPageMetadata } from "@/lib/seo";
+import { formatArticleDisplayTitle } from "@/lib/content/article-display";
 import {
   buildBreadcrumbSchema,
   buildFaqSchema,
@@ -60,12 +61,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return { title: "Niet gevonden" };
   const title = article.seo_title ?? article.title;
   return buildPageMetadata({
-    // `title` must stay un-suffixed: the root layout's "%s | Hobbysalon" template
-    // appends the brand. A seo_title that already carries it ("… | Hobbysalon")
-    // opts out with `absolute` so the brand never doubles.
-    ...(SITE_SUFFIX_RE.test(title)
-      ? { title: stripSiteSuffix(title), absoluteTitle: true }
-      : { title }),
+    // Always hand over an un-suffixed title: the root layout's
+    // "%s | Hobbysalon" template adds the brand exactly once. Stripping a
+    // stored suffix is therefore sufficient — pairing it with absoluteTitle
+    // would skip the template too and leave the title with no brand at all.
+    title: formatArticleDisplayTitle(title),
     description: article.seo_description ?? article.excerpt ?? undefined,
     path: `/artikel/${article.slug}`,
     image: article.featured_image_url,
