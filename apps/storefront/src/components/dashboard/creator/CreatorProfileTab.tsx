@@ -75,12 +75,18 @@ export function CreatorProfileTab({
               ""
             }
           />
-          <Input
-            name="website_url"
-            label="Website"
-            placeholder="https://"
-            defaultValue={creator?.website_url ?? ""}
-          />
+          <div>
+            <Input
+              name="website_url"
+              label="Website"
+              placeholder="https://"
+              defaultValue={creator?.website_url ?? ""}
+            />
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              Je eigen website, bijvoorbeeld https://jouwsite.be. Dit is niet het webadres van je
+              Hobbysalon-pagina.
+            </p>
+          </div>
           <Input
             name="instagram_url"
             label="Instagram"

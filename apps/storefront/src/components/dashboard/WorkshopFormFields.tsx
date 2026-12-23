@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ImageUploadField } from "@/components/ui/image-upload-field";
 import { MultiImageUploadField } from "@/components/ui/multi-image-upload-field";
 import { WorkshopTaxonomyFields } from "@/components/dashboard/WorkshopTaxonomyFields";
@@ -9,6 +10,7 @@ import {
   TextField,
   centsToEuroInput,
 } from "@/components/dashboard/form";
+import { WORKSHOP_LAUNCH_COPY } from "@/lib/pricing/workshop-launch-offer";
 import type { Workshop } from "@/types/platform";
 
 export const WORKSHOP_FORMAT_OPTIONS = [
@@ -33,6 +35,8 @@ type Props = {
   canPublish: boolean;
   /** New workshops need a first date; existing ones manage dates separately. */
   withFirstDate: boolean;
+  /** After launch, or when free slots are gone, publishing costs €9,99. */
+  publishRequiresPayment?: boolean;
 };
 
 /** The three parts of a workshop: what, when & where, price & photos. */
@@ -45,6 +49,7 @@ export function WorkshopFormFields({
   galleryCount = 0,
   canPublish,
   withFirstDate,
+  publishRequiresPayment = false,
 }: Props) {
   return (
     <div className="space-y-6">
@@ -96,6 +101,16 @@ export function WorkshopFormFields({
           help="Wat leren deelnemers? Wat moeten ze meebrengen?"
           defaultValue={workshop?.description}
         />
+        <p className="md:col-span-2 text-lg text-[var(--muted)]">
+          Eigen website tonen? Vul die in op{" "}
+          <Link
+            href="/dashboard/pagina"
+            className="font-semibold text-[var(--accent-hover)] underline underline-offset-4"
+          >
+            je maker-pagina
+          </Link>
+          .
+        </p>
       </FormSection>
 
       <FormSection id="wanneer" title="2. Wanneer en waar">
@@ -177,9 +192,11 @@ export function WorkshopFormFields({
           label="Zichtbaar maken op Hobbysalon"
           defaultChecked={workshop?.is_active ?? false}
           help={
-            canPublish
-              ? "Laat leeg om eerst als concept te bewaren."
-              : "Activeer eerst workshopgever onder Instellingen. Bewaar intussen als concept."
+            !canPublish
+              ? "Activeer eerst workshopgever onder Instellingen. Bewaar intussen als concept."
+              : publishRequiresPayment
+                ? WORKSHOP_LAUNCH_COPY.publishFeeHelp
+                : "Laat leeg om eerst als concept te bewaren."
           }
         />
       </FormSection>

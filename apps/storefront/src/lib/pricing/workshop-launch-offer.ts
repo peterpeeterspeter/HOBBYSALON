@@ -41,6 +41,36 @@ export function paidWorkshopListingExpiresAt(
   return expires;
 }
 
+/** Flash text after create/update. Payment never discards saved workshop data. */
+export function workshopSaveFlashMessage(input: {
+  created: boolean;
+  isActive: boolean;
+  needsPayment?: boolean;
+}): string {
+  if (input.needsPayment) return WORKSHOP_LAUNCH_COPY.needPaymentMessage;
+  if (input.created) {
+    return input.isActive ? "Workshop aangemaakt." : "Workshop opgeslagen als concept.";
+  }
+  return "Workshop bijgewerkt.";
+}
+
+/** True when this listing still needs the €9,99 fee before it can go live. */
+export function workshopNeedsListingPayment(input: {
+  listing_fee_status?: string | null;
+  listing_expires_at?: string | null;
+  canGrantFree: boolean;
+  now?: Date;
+}): boolean {
+  if (input.listing_fee_status === "launch_free") return false;
+  if (input.listing_fee_status === "paid" && input.listing_expires_at) {
+    const expires = new Date(input.listing_expires_at).getTime();
+    if (!Number.isNaN(expires) && expires > (input.now ?? new Date()).getTime()) {
+      return false;
+    }
+  }
+  return !input.canGrantFree;
+}
+
 export function isWorkshopListingPubliclyVisible(input: {
   is_active: boolean;
   listing_fee_status: WorkshopListingFeeStatus | string | null | undefined;
@@ -69,9 +99,12 @@ export const WORKSHOP_LAUNCH_COPY = {
   /** Paid fee display */
   feeLabel: "€9,99",
   feePeriodLabel: "per workshopvermelding, 2 maanden zichtbaar",
-  /** Block publish when no free slot and unpaid */
+  /** After save: content is kept, publish still needs payment */
   needPaymentMessage:
-    "Je gratis lanceringsslots zijn op. Betaal €9,99 voor 2 maanden zichtbaarheid, of bewaar als concept.",
+    "Je workshop is bewaard als concept. Om hem zichtbaar te maken betaal je €9,99 voor 2 maanden.",
+  /** Form help when publishing requires the listing fee */
+  publishFeeHelp:
+    "Zichtbaar maken kost €9,99 voor 2 maanden. Laat leeg om eerst als concept te bewaren.",
   /** Expired paid listing */
   expiredMessage: "Deze vermelding is verlopen. Activeer opnieuw voor €9,99 (2 maanden).",
   freeSlotsLabel: (used: number, cap: number = WORKSHOP_FREE_LISTING_CAP) =>

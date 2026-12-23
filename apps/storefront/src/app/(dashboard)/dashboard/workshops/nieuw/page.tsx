@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createWorkshopAction } from "@/app/actions/dashboard";
 import { getDashboardContext } from "@/lib/dashboard/load";
 import { loadOfferFormOptions } from "@/lib/dashboard/form-options";
+import { getWorkshopLaunchDashboardStats } from "@/lib/platform/workshop-listing-fee";
 import { requireDashboardCapability } from "@/lib/auth/require-dashboard-capability";
 import { Button } from "@/components/ui/button";
 import { DashboardPageHeader, FlashMessage } from "@/components/dashboard/ui";
@@ -20,7 +21,10 @@ export default async function NewWorkshopPage({ searchParams }: Props) {
     redirect("/dashboard/pagina");
   }
 
-  const options = await loadOfferFormOptions(creator.id);
+  const [options, launchStats] = await Promise.all([
+    loadOfferFormOptions(creator.id),
+    getWorkshopLaunchDashboardStats(creator.id),
+  ]);
 
   return (
     <div className="max-w-4xl">
@@ -38,6 +42,7 @@ export default async function NewWorkshopPage({ searchParams }: Props) {
           domainOptions={options.domainOptions}
           primaryDomainId={options.primaryDomainId}
           canPublish={caps.canPublishWorkshops}
+          publishRequiresPayment={!launchStats.canGrantFree}
           withFirstDate
         />
         <FormActions>

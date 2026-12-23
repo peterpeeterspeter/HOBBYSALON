@@ -35,6 +35,7 @@ import {
   purchaseSpotlightBoostAction,
 } from "@/lib/platform/commercial-enforcement";
 import { resolveWorkshopListingFeeOnSave } from "@/lib/platform/workshop-listing-fee";
+import { workshopSaveFlashMessage } from "@/lib/pricing/workshop-launch-offer";
 import { addCredits } from "@/lib/platform/listing-credits";
 import { isAuthorableArticleType } from "@/lib/content/article-types";
 import { resolveArticleSuggestionRelation } from "@/lib/content/article-suggestion-relation";
@@ -2134,10 +2135,8 @@ export async function createWorkshopAction(formData: FormData): Promise<void> {
       creatorId: creator.id,
       wantsActive,
     });
-    if (wantsActive && !fee.canActivate) {
-      fail(returnPath, fee.error ?? "Publiceren niet mogelijk zonder betaling.");
-    }
     const isActive = wantsActive && fee.canActivate;
+    const needsPayment = wantsActive && !!fee.needsPayment;
     const capacity = parseOptionalInt(formData, "capacity");
     const enforced = await enforceWorkshopBookingFields(
       creator.id,
@@ -2259,13 +2258,20 @@ export async function createWorkshopAction(formData: FormData): Promise<void> {
 
     revalidatePath("/dashboard/workshops");
     revalidatePath(`/workshop/${createdWorkshop.slug}`);
+    const savedMessage = workshopSaveFlashMessage({
+      created: true,
+      isActive,
+      needsPayment,
+    });
     const onboardingNext = formData.get("onboarding_next")?.toString();
     if (onboardingNext?.startsWith("/") && !onboardingNext.startsWith("//")) {
-      ok(onboardingNext, "Workshop opgeslagen als concept.");
+      ok(onboardingNext, savedMessage);
     }
     ok(
-      successPathAfterCreate(returnPath, "/dashboard/workshops", createdWorkshop.id),
-      isActive ? "Workshop aangemaakt." : "Workshop opgeslagen als concept."
+      needsPayment
+        ? `/dashboard/workshops/${createdWorkshop.id}`
+        : successPathAfterCreate(returnPath, "/dashboard/workshops", createdWorkshop.id),
+      savedMessage
     );
   } catch (error) {
     if (isNextRedirectError(error)) throw error;
@@ -2316,10 +2322,8 @@ export async function updateWorkshopAction(formData: FormData): Promise<void> {
       existingStatus: existingWorkshop.listing_fee_status,
       existingExpiresAt: existingWorkshop.listing_expires_at,
     });
-    if (wantsActive && !fee.canActivate) {
-      fail(returnPath, fee.error ?? "Publiceren niet mogelijk zonder betaling.");
-    }
     const isActive = wantsActive && fee.canActivate;
+    const needsPayment = wantsActive && !!fee.needsPayment;
 
     const enforced = await enforceWorkshopBookingFields(
       creator.id,
@@ -2398,7 +2402,14 @@ export async function updateWorkshopAction(formData: FormData): Promise<void> {
 
     revalidatePath("/dashboard/workshops");
     revalidatePath(`/workshop/${existingWorkshop.slug}`);
-    ok(returnPath, "Workshop bijgewerkt.");
+    ok(
+      returnPath,
+      workshopSaveFlashMessage({
+        created: false,
+        isActive,
+        needsPayment,
+      })
+    );
   } catch (error) {
     if (isNextRedirectError(error)) throw error;
     fail(

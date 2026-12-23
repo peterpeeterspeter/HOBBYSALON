@@ -42,7 +42,7 @@ export async function countLaunchFreeWorkshops(
 /**
  * Resolve listing fee fields when saving a workshop.
  * Drafts stay unpaid. Activating grants launch_free if a slot remains,
- * otherwise blocks with needsPayment (caller keeps is_active false or shows CTA).
+ * otherwise returns needsPayment so the caller can keep the listing as a draft.
  */
 export async function resolveWorkshopListingFeeOnSave(input: {
   creatorId: string;

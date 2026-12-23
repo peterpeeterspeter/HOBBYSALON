@@ -13,7 +13,11 @@ import { getDashboardContext, formatDashboardDate, loadInbox } from "@/lib/dashb
 import { loadOfferFormOptions } from "@/lib/dashboard/form-options";
 import { resolveWorkshopStatus } from "@/lib/dashboard/offer-status";
 import { requireDashboardCapability } from "@/lib/auth/require-dashboard-capability";
-import { WORKSHOP_LAUNCH_COPY } from "@/lib/pricing/workshop-launch-offer";
+import { getWorkshopLaunchDashboardStats } from "@/lib/platform/workshop-listing-fee";
+import {
+  WORKSHOP_LAUNCH_COPY,
+  workshopNeedsListingPayment,
+} from "@/lib/pricing/workshop-launch-offer";
 import { Button } from "@/components/ui/button";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 import {
@@ -55,7 +59,7 @@ export default async function EditWorkshopPage({ params, searchParams }: Props) 
   if (!workshopRow) notFound();
   const workshop = workshopRow as Workshop;
 
-  const [options, galleryResult, sessionsResult, requests] = await Promise.all([
+  const [options, galleryResult, sessionsResult, requests, launchStats] = await Promise.all([
     loadOfferFormOptions(creator.id),
     supabase
       .from("workshop_gallery_images")
@@ -75,6 +79,7 @@ export default async function EditWorkshopPage({ params, searchParams }: Props) 
       itemId: id,
       limit: 50,
     }),
+    getWorkshopLaunchDashboardStats(creator.id),
   ]);
 
   const gallery = (galleryResult.data ?? []) as Array<{ id: string; image_url: string }>;
@@ -100,6 +105,15 @@ export default async function EditWorkshopPage({ params, searchParams }: Props) 
     listing_expires_at: workshop.listing_expires_at,
     canPublish: caps.canPublishWorkshops,
   });
+  const publishRequiresPayment = workshopNeedsListingPayment({
+    listing_fee_status: workshop.listing_fee_status,
+    listing_expires_at: workshop.listing_expires_at,
+    canGrantFree: launchStats.canGrantFree,
+  });
+  const showPaymentCta =
+    status === "payment" ||
+    status === "expired" ||
+    (status === "draft" && caps.canPublishWorkshops && publishRequiresPayment);
   const newRequests = requests.filter((request) => request.isNew).length;
 
   // One notice for the single most relevant thing about this workshop.
@@ -116,7 +130,7 @@ export default async function EditWorkshopPage({ params, searchParams }: Props) 
         Activeer workshopgever onder Instellingen. Daarna kan je deze workshop publiceren.
       </DashboardNotice>
     );
-  } else if (status === "payment" || status === "expired") {
+  } else if (showPaymentCta) {
     notice = (
       <DashboardNotice
         title={status === "expired" ? "Je vermelding is verlopen" : "Nog niet zichtbaar"}
@@ -130,7 +144,9 @@ export default async function EditWorkshopPage({ params, searchParams }: Props) 
           </form>
         }
       >
-        {WORKSHOP_LAUNCH_COPY.afterLaunchPrice}
+        {status === "draft"
+          ? WORKSHOP_LAUNCH_COPY.needPaymentMessage
+          : WORKSHOP_LAUNCH_COPY.afterLaunchPrice}
       </DashboardNotice>
     );
   } else if (status === "visible" && upcoming.length === 0) {
@@ -290,6 +306,7 @@ export default async function EditWorkshopPage({ params, searchParams }: Props) 
           primaryDomainId={options.primaryDomainId}
           galleryCount={gallery.length}
           canPublish={caps.canPublishWorkshops}
+          publishRequiresPayment={publishRequiresPayment}
           withFirstDate={false}
         />
         <FormActions>

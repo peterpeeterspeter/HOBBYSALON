@@ -142,6 +142,13 @@ export default async function SettingsPage({ searchParams }: Props) {
             {WORKSHOP_LAUNCH_COPY.freeSlotsLabel(launchStats.launchFreeUsed, WORKSHOP_FREE_LISTING_CAP)}
           </p>
         </section>
+      ) : launchStats ? (
+        <section aria-labelledby="workshop-prijs-titel">
+          <h2 id="workshop-prijs-titel" className="text-2xl font-bold text-[var(--foreground)]">
+            Workshop zichtbaar maken
+          </h2>
+          <p className="mt-2 text-lg text-[var(--muted)]">{WORKSHOP_LAUNCH_COPY.afterLaunchPrice}</p>
+        </section>
       ) : null}
 
       {balance !== null ? (
